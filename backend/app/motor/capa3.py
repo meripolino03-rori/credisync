@@ -81,7 +81,7 @@ def agrupar_periodos(meses: list[dict], max_valle: int) -> tuple[list[list[int]]
 
 
 def _resolver_lp(monto: float, tea: float, prod: Producto, periodos: list[Periodo], u50: list[float], u10: list[float],
-                 factor: float, cfg: dict, u_ret: list[float] | None = None) -> list[float] | None:
+                 factor: float, cfg: dict, u_ret: list[float] | None = None, tope_estres: list[float | None] | None = None) -> list[float] | None:
     """Devuelve el capital óptimo de cada periodo o None si no hay solución que cumpla las reglas."""
     P = len(periodos)
     if any(u <= 0 for u in u50) or any(u <= 0 for u in u10):
@@ -109,6 +109,8 @@ def _resolver_lp(monto: float, tea: float, prod: Producto, periodos: list[Period
             s.Add(cuota <= (factor if cfg.get("p10") == "factor" else MARGEN_P10) * u10[i])   # escenario pesimista
             if cfg.get("robusto") and u_ret is not None:
                 s.Add(cuota <= u_ret[i])        # si la campaña se atrasa un mes, la cuota sigue siendo pagable (con el colchón)
+            if tope_estres is not None and tope_estres[i] is not None:
+                s.Add(cuota <= tope_estres[i])  # tope adicional que protege el peor escenario (campaña tarde + El Niño)
             if cfg["objetivo"] == "equilibrar":
                 s.Add(cuota <= u * u50[i])
             s.Add(z[i] >= k[i] - t)
@@ -198,6 +200,23 @@ def utilidad_con_retraso(meses: list[dict], grupos: list[list[int]], ciclo: dict
     return [sum(serie[o] for o in g) + colchon for g in grupos]
 
 
+def utilidad_en_estres(meses: list[dict], grupos: list[list[int]], ciclo: dict, fecha: date) -> tuple[list[float], float]:
+    """Utilidad esperada de cada periodo en el peor escenario probado (la campaña llega un mes tarde y hay
+    El Niño), con los mismos supuestos de la simulación. Devuelve también el colchón de ahorro del cliente."""
+    from .simulacion import COLCHON
+    por_mes = {m["mes"]: m for m in ciclo["meses"]}
+    ventas = [por_mes[fecha.month]["ventas_p50"]] + [m["ventas_p50"] for m in meses]   # cada mes recibe las ventas del anterior
+    salida = [sum(ventas[o] * (0.85 if meses[o]["fase"] == "Campaña" else 0.95) * ciclo["margen"] - ciclo["gastos_fijos"] for o in g)
+              for g in grupos]
+    colchon = COLCHON * max(sum(m["ventas_p50"] * ciclo["margen"] - ciclo["gastos_fijos"] for m in ciclo["meses"]) / 12, 0.0)
+    return salida, colchon
+
+
+# Niveles de protección que se prueban: en el primer periodo que depende de que la campaña llegue a tiempo,
+# la cuota no puede superar alfa × (utilidad del periodo si la campaña llega tarde con El Niño) + la mitad del colchón.
+ALFAS_ESTRES = (1.2, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3)
+
+
 def utilidades_por_periodo(meses: list[dict], grupos: list[list[int]]) -> tuple[list[float], list[float]]:
     u50 = [sum(meses[o]["utilidad_p50"] for o in g) for g in grupos]
     u10 = [sum(meses[o]["utilidad_p10"] for o in g) for g in grupos]
@@ -205,13 +224,27 @@ def utilidades_por_periodo(meses: list[dict], grupos: list[list[int]]) -> tuple[
 
 
 def generar_alternativa(clave: str, monto: float, tea: float, plazo: int, fecha: date, ciclo: dict,
-                        prod: Producto, factor: float) -> dict:
+                        prod: Producto, factor: float, referencia: dict[str, dict] | None = None) -> dict:
+    """referencia: impago y pérdida esperada de la cuota fija en cada escenario. El plan debe igualarlos o mejorarlos."""
     cfg = ALTERNATIVAS[clave]
     meses = meses_del_plazo(fecha, plazo, ciclo)
     grupos, etapas = agrupar_periodos(meses, cfg["max_valle"] or prod.max_meses_valle)
     periodos = construir_periodos(fecha, grupos, etapas)
     u50, u10 = utilidades_por_periodo(meses, grupos)
     u_ret = utilidad_con_retraso(meses, grupos, ciclo, fecha)
+
+    def construir(continuas: list[float]):
+        mejor = None
+        for paso in (10, 1, 0.01):
+            filas = calcular_cronograma(monto, tea, prod.seguro_mensual, periodos,
+                                        cuotas_redondeadas(continuas, monto, tea, prod, periodos, paso), prod.base_dias)
+            anotar(filas, u50, u10)
+            reglas = validar_reglas(filas, monto, prod, factor, plazo)
+            if all(r["cumple"] for r in reglas):
+                return filas, reglas
+            mejor = mejor or (filas, reglas)
+        return mejor
+
     continuas = _resolver_lp(monto, tea, prod, periodos, u50, u10, factor, cfg, u_ret)
     if continuas is None and cfg.get("robusto"):
         cfg = {**cfg, "robusto": False}            # si no se puede blindar contra el retraso, al menos cumple las reglas
@@ -222,20 +255,51 @@ def generar_alternativa(clave: str, monto: float, tea: float, plazo: int, fecha:
     if continuas is None:
         return {"alternativa": clave, "nombre": ALTERNATIVAS[clave]["nombre"], "viable": False,
                 "motivo": "No existe un cronograma que cumpla todas las reglas con este monto y plazo."}
-    mejor = None
-    for paso in (10, 1, 0.01):
-        filas = calcular_cronograma(monto, tea, prod.seguro_mensual, periodos,
-                                    cuotas_redondeadas(continuas, monto, tea, prod, periodos, paso), prod.base_dias)
-        anotar(filas, u50, u10)
-        reglas = validar_reglas(filas, monto, prod, factor, plazo)
-        if all(r["cumple"] for r in reglas):
-            mejor = (filas, reglas)
-            break
-    if mejor is None:
-        mejor = (filas, reglas)
-    filas, reglas = mejor
+    filas, reglas = construir(continuas)
+    proteccion = None
+
+    if all(r["cumple"] for r in reglas):
+        # Búsqueda guiada por la simulación: entre los planes que cumplen todas las reglas, elige el que
+        # menos riesgo tiene en el conjunto de escenarios (base, ventas −30 %, campaña tarde + El Niño, choque).
+        from .simulacion import simular
+        u_est, colchon = utilidad_en_estres(meses, grupos, ciclo, fecha)
+        previo = {m["mes"]: m for m in ciclo["meses"]}[fecha.month]["ventas_p50"]
+
+        def riesgo(fs):
+            sim = simular(meses, ciclo["margen"], ciclo["gastos_fijos"], grupos, [f.cuota for f in fs],
+                          [f.saldo_inicial for f in fs], factor, ventas_previo=previo)
+            ref = referencia or {}
+            exceso = sum(max(0.0, e["prob_impago"] - ref.get(k, {}).get("prob_impago", 1.0))
+                         + max(0.0, e["perdida_esperada"] - ref.get(k, {}).get("perdida_esperada", monto)) / monto
+                         for k, e in sim.items())
+            return (round(exceso, 4), round(sum(e["prob_impago"] for e in sim.values()), 4))
+
+        puntaje = riesgo(filas)
+        for alfa in ALFAS_ESTRES:
+            # solo se limita el primer periodo que depende de que la campaña llegue a tiempo: ahí el cliente
+            # todavía no tiene ahorros de la campaña y es donde se concentra el riesgo de impago
+            tope = [None] * len(u_est)
+            expuestos = [i for i, (u, b) in enumerate(zip(u_est, u50)) if u < 0.9 * b]
+            if not expuestos:
+                break
+            tope[expuestos[0]] = max(alfa * u_est[expuestos[0]], 0.0) + 0.5 * colchon
+            c2 = _resolver_lp(monto, tea, prod, periodos, u50, u10, factor, cfg, u_ret, tope)
+            if c2 is None and cfg.get("p10") == "factor":
+                # la variante prudente puede ceder un poco de margen en el escenario pesimista normal
+                # para protegerse del peor escenario (campaña tarde + El Niño)
+                c2 = _resolver_lp(monto, tea, prod, periodos, u50, u10, factor, {**cfg, "p10": None}, u_ret, tope)
+            if c2 is None:
+                break                                   # con un tope más bajo tampoco habrá solución
+            f2, r2_ = construir(c2)
+            if not all(r["cumple"] for r in r2_):
+                continue
+            p2 = riesgo(f2)
+            if p2 < puntaje:
+                filas, reglas, puntaje, proteccion = f2, r2_, p2, alfa
+
     return {"alternativa": clave, "nombre": ALTERNATIVAS[clave]["nombre"], "viable": all(r["cumple"] for r in reglas),
-            "blindado_retraso": bool(cfg.get("robusto")), "filas": filas, "reglas": reglas, "u50": u50, "u10": u10, "grupos": grupos, "periodos": periodos}
+            "blindado_retraso": bool(cfg.get("robusto")), "proteccion_estres": proteccion,
+            "filas": filas, "reglas": reglas, "u50": u50, "u10": u10, "grupos": grupos, "periodos": periodos}
 
 
 def monto_maximo_viable(monto: float, tea: float, plazo: int, fecha: date, ciclo: dict, prod: Producto, factor: float) -> float:

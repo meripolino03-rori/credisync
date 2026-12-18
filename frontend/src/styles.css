@@ -221,7 +221,7 @@ button.flecha { box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 /* indicadores en baldosas de color */
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: none; }
 .kpis.dos { grid-template-columns: 1fr 1fr; }
-.kpis.compacta .kpi { padding: 8px 12px; } .kpis.compacta .kpi b { font-size: 18px; } .kpis.compacta .kpi span, .kpis.compacta .kpi small { font-size: 11px; }
+.kpis.compacta .kpi { padding: 8px 12px; } .kpis.compacta .kpi b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; } .kpis.compacta .kpi span, .kpis.compacta .kpi small { font-size: 11px; }
 .kpi { border-radius: 18px; padding: 10px 14px; display: flex; flex-direction: column; gap: 0; min-width: 0; }
 .kpi span { font-size: 12px; opacity: .9; }
 .kpi b { font-size: 22px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; white-space: nowrap; }
@@ -521,3 +521,25 @@ a.fila-hist:hover { background: var(--lavanda-clara); }
 .modal-caja { background: white; border-radius: 24px; padding: 18px 20px; width: min(980px, 100%); height: min(620px, 100%); display: flex; flex-direction: column; box-shadow: 0 30px 80px -20px rgba(0,0,0,.4); }
 .modal-caja input[type=search] { background: var(--gris-2); }
 .buscador input { flex: 1; }
+
+/* avisos de riesgo frente a la cuota fija */
+.etiquetas-plan { display: flex; gap: 5px; flex-wrap: wrap; }
+.etiqueta-pil.suave { border-color: transparent; background: rgba(255,255,255,.22); font-weight: 600; }
+.c-gris .etiqueta-pil.suave { background: white; color: var(--petroleo); }
+.etiqueta-pil.alerta { border-color: transparent; background: #FCE3DF; color: #B03A2E; }
+.proteccion { font-size: 12px; border-radius: 10px; padding: 6px 10px; margin-top: 8px; line-height: 1.35; }
+.proteccion.ok { background: var(--petroleo-claro); color: var(--petroleo); }
+.proteccion.mal { background: #FCE3DF; color: #B03A2E; }
+.plan .desc { margin: 6px 0; min-height: 0; }
+.plan-cab { margin-bottom: 4px; }
+.plan dt, .plan dd { padding: 5px 0; }
+.graf-area { min-height: 90px; }
+.datos-ciclo { margin-top: 6px; }
+.zona > * { min-width: 0; }
+.barra-cuota .texto { min-width: 0; }
+.kpis.dos.compacta { grid-template-columns: 1fr 1fr; gap: 8px; }
+.kpis.compacta .kpi { min-height: 0; }
+.kpis.compacta .kpi b { font-size: 18px; }
+.porque { grid-template-columns: 62px minmax(0, 1fr); }
+.barra-cuota { min-width: 0; }
+.panel-cab .tenue { min-width: 0; }

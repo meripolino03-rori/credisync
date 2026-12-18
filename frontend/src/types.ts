@@ -30,6 +30,10 @@ export interface Plan {
   alternativa: string; nombre: string; viable: boolean; motivo?: string; resumen?: string
   monto: number; tea: number; plazo_meses: number; fecha_desembolso: string
   grupos: number[][]; cuotas: Cuota[]; reglas: Regla[]; indicadores: Indicadores; simulacion: Record<string, Escenario>
+  /** Escenarios en los que este plan tiene más riesgo que la cuota fija (vacío = igual o mejor en todos). */
+  peor_que_fija?: string[]
+  /** Nivel de protección aplicado al primer mes de campaña por si la campaña llega tarde (null = sin ajuste). */
+  proteccion_estres?: number | null
 }
 export interface RespuestaPlan {
   producto: { codigo: string; nombre: string; factor: number; seguro_mensual: number; base_dias: number; tope_capital_cuota: number; tope_capital_top3: number }

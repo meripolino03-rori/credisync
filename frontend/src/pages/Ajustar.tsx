@@ -44,6 +44,7 @@ export default function Ajustar() {
   }, [cuotas]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!trabajo || !r || !base || !original) return <Navigate to="/planes" />
+  if (trabajo?.elegida === 'fija') return <Navigate to="/detalle" />
   const vista = resultado ?? base
   const tope = Math.ceil(Math.max(...base.cuotas.map(c => Math.max(c.cuota, c.utilidad_esperada ?? 0))) * 1.15 / 100) * 100
   const n = base.cuotas.length

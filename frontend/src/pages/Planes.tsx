@@ -20,7 +20,7 @@ export default function Planes() {
   if (!trabajo?.respuesta) return <Navigate to="/nueva" />
   const r = trabajo.respuesta
   const elegida = trabajo.elegida ?? r.recomendada
-  const plan = elegida ? r.alternativas[elegida as keyof typeof r.alternativas] : null
+  const plan = elegida === 'fija' ? r.fija : elegida ? r.alternativas[elegida as keyof typeof r.alternativas] : null
   const mesInicial = Number(trabajo.credito.fecha_desembolso.slice(5, 7)) % 12
   const elegir = (k: string) => setTrabajo({ ...trabajo, elegida: k, ajustada: null })
   const ir = (k: string) => { elegir(k); nav('/detalle') }
@@ -30,19 +30,24 @@ export default function Planes() {
 
   const tarjeta = (k: string, p: Plan) => {
     const esFija = k === 'fija'
-    const usable = !esFija && p.viable
+    const usable = esFija || p.viable
     const tag = esFija ? 'Comparación' : k === r.recomendada ? 'Recomendada' : 'Variante'
+    const peor = !esFija && p.peor_que_fija?.length ? p.peor_que_fija : null
     return (
       <div key={k} className={`plan c-${COLOR[k]} ${elegida === k ? 'elegido' : ''} ${!p.viable && !esFija ? 'inviable' : ''}`}
         onClick={() => usable && elegir(k)} style={{ cursor: usable ? 'pointer' : 'default' }}>
         <div className="plan-cab">
           <h3>{esFija ? 'Cuota fija de hoy' : p.nombre}</h3>
-          {(usable || esFija) && (
-            <button className="flecha" aria-label={`Ver ${p.nombre}`} onClick={e => { e.stopPropagation(); if (usable) ir(k) }} disabled={esFija}
-              title={esFija ? 'Solo para comparar' : 'Elegir y ver el detalle'}><IFlecha /></button>
+          {usable && (
+            <button className="flecha" aria-label={`Ver ${p.nombre}`} onClick={e => { e.stopPropagation(); ir(k) }}
+              title={esFija ? 'Ver el detalle de la cuota fija (solo para comparar)' : 'Elegir y ver el detalle'}><IFlecha /></button>
           )}
         </div>
-        <div><span className="etiqueta-pil">{tag}</span></div>
+        <div className="etiquetas-plan">
+          <span className="etiqueta-pil">{tag}</span>
+          {!esFija && p.viable && !peor && <span className="etiqueta-pil suave" title="Igual o menos riesgo que la cuota fija en todos los escenarios simulados">✓ Más seguro que la fija</span>}
+          {peor && <span className="etiqueta-pil alerta" title={`Más riesgo que la cuota fija si: ${peor.join(', ')}`}>! Riesgo si {peor[0].toLowerCase().replace('campaña retrasada 1 mes + el niño', 'la campaña se retrasa')}</span>}
+        </div>
         <p className="desc">{esFija ? `${p.cuotas.length} × ${soles(p.cuotas[0]?.cuota)}, igual todos los meses.` : DESCRIPCION[k]}</p>
         {p.cuotas?.length ? (
           <dl>
@@ -87,7 +92,7 @@ export default function Planes() {
               <span>Mejor mes <b>{MESES[mejor.mes - 1]} · {soles(mejor.utilidad_p50).replace(/\.\d\d$/, '')}</b></span>
               <span>Mes más flojo <b>{MESES[peor.mes - 1]} · {soles(peor.utilidad_p50).replace(/\.\d\d$/, '')}</b></span>
               <span>En el año <b>{soles(r.ciclo.utilidad_anual_p50).replace(/\.\d\d$/, '')}</b></span>
-              {plan && <span>Cuota más alta <b>{soles(Math.max(...plan.cuotas.map(c => c.cuota))).replace(/\.\d\d$/, '')}</b></span>}
+              {plan && <span>{elegida === 'fija' ? 'Cuota fija' : 'Cuota más alta'} <b>{soles(Math.max(...plan.cuotas.map(c => c.cuota))).replace(/\.\d\d$/, '')}</b></span>}
             </div>
           </div>
           <Confianza ciclo={r.ciclo} />

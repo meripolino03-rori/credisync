@@ -14,7 +14,7 @@ type Form = { cliente: ClienteForm; evaluacion: EvaluacionDatos; calendario: Cal
 const EJEMPLO: Form = {
   cliente: { documento: '45678912', ruc: '10456789121', telefono: '949 123 456', direccion: 'Jr. Pizarro 512, Trujillo', nombre: 'Rosa Paredes Vásquez', negocio: 'Librería Rosita (útiles escolares)', sector: 'UTILES', zona: 'TRU', formal: true },
   evaluacion: { ventas_mensuales_promedio: 3800, costo_ventas_pct: 0.35, gastos_operativos: 300, gastos_familiares: 170, otras_cuotas: 0 },
-  calendario: { meses_altos: [1, 2, 3], meses_bajos: [4, 5, 6, 8, 9], pct_mes_bueno: 0.8, meses_compra: [12], dias_cobranza: 0, fechas_especiales: 'Inicio de clases (marzo) y campaña navideña', ventas_registradas: null },
+  calendario: { meses_altos: [1, 2, 3, 7], meses_bajos: [4, 5, 6, 8, 9], pct_mes_bueno: 0.8, meses_compra: [12], dias_cobranza: 0, fechas_especiales: 'Inicio de clases (marzo), uniformes (julio) y campaña navideña', ventas_registradas: null },
   credito: { producto: 'MYPE-MICRO', monto: 12000, tea: 0.32, plazo_meses: 12, fecha_desembolso: '2026-12-31', factor_asesor: null },
   solicitud: { tipo: 'admision', verificacion: 'Cuaderno de ventas' },
 }

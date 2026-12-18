@@ -68,6 +68,7 @@ export default function Sustento() {
   }, [trabajo, plan])
 
   if (!trabajo?.respuesta || !plan) return <Navigate to="/planes" />
+  if (trabajo?.elegida === 'fija') return <Navigate to="/detalle" />
   const r = trabajo.respuesta
 
   const datos: DatosInforme = {

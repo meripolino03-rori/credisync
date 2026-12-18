@@ -42,6 +42,7 @@ export function ProveedorEstado({ children }: { children: ReactNode }) {
   }
   const planActual = () => {
     if (!trabajo?.respuesta) return null
+    if (trabajo.elegida === 'fija') return trabajo.respuesta.fija
     if (trabajo.ajustada) return trabajo.ajustada
     const k = (trabajo.elegida || trabajo.respuesta.recomendada) as 'prudente' | 'equilibrada' | 'campana'
     return k ? trabajo.respuesta.alternativas[k] : null

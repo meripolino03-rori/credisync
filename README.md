@@ -80,6 +80,7 @@ En Supabase, ve al menú **SQL Editor → New query** y ejecuta estos archivos *
 4. `supabase/seed.sql` → carga productos, rubros, zonas, series e índices estacionales.
 5. `supabase/migrations/004_flujo_asesor.sql` → búsqueda de clientes por DNI/RUC, rubros nuevos, tipo de solicitud y verificación de ventas.
 6. `supabase/migrations/005_cartera_clientes.sql` → cartera de clientes (DNI, RUC, teléfono, dirección) y 10 clientes de ejemplo. Ejecútalo después de crear tu primer usuario.
+7. `supabase/migrations/006_motor_mas_seguro.sql` → ajusta los clientes de ejemplo (julio con repunte para Rosa Paredes y gastos que permiten un crédito).
 
 Verifica en **Table Editor** que `indices_estacionales` tenga **336 filas** (7 rubros × 4 zonas × 12 meses).
 
@@ -287,3 +288,13 @@ La interfaz sigue la sección 2.4.7 del informe: tres colores con un solo signif
 | 4 y 5 · Sustento y propuesta en el core | `/sustento` |
 | 6 · Controles y supuestos (Riesgos) | `/propuesta/:id` con rol riesgos |
 | 7 · Comité | `/propuesta/:id` con rol comite |
+
+## Cómo se protege el plan frente a una campaña retrasada
+
+El motor no se queda con el primer plan que cumple las reglas. Prueba varios niveles de protección para el primer
+mes de campaña (el más expuesto si la campaña llega tarde) y, con la simulación Monte Carlo, elige el plan que no
+tenga más impago ni más pérdida esperada que la cuota fija en ningún escenario (base, ventas −30 %, campaña tarde +
+El Niño y choque socioeconómico). Si una alternativa sigue teniendo más riesgo que la cuota fija en algún escenario,
+la pantalla lo marca con "Riesgo si…" y no se recomienda. En el caso de la librería (S/ 12,000 a 12 meses) el plan
+recomendado queda así frente a la cuota fija: impago 0 % vs 0.9 % (base), 35 % vs 87 % (ventas −30 %), 4.7 % vs 11 %
+(campaña tarde + El Niño) y 9.7 % vs 36 % (choque), con menos interés total (S/ 1,684 vs S/ 1,925).

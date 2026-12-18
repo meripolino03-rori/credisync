@@ -55,3 +55,16 @@ def test_plazo_de_24_meses_y_otro_rubro():
                                 Evaluacion(9000, 0.55, 800, 900), Calendario([9, 10, 11], [1, 2, 3], 0.6, [6, 7], 30))
     a = r["alternativas"]["equilibrada"]
     assert a["viable"] and sum(len(g) for g in a["grupos"]) == 24
+
+
+def test_plan_recomendado_no_tiene_mas_riesgo_que_la_cuota_fija():
+    """El plan recomendado debe igualar o mejorar a la cuota fija en todos los escenarios de estrés,
+    incluido el más difícil: la campaña llega un mes tarde y hay El Niño (julio con repunte, como en el informe)."""
+    ev = Evaluacion(3800, 0.35, 300, 170, 0)
+    cal = Calendario([1, 2, 3, 7], [4, 5, 6, 8, 9], 0.8, [12], 0)
+    r = servicio.generar_planes("UTILES", "TRU", "MYPE-MICRO", 12000, 0.32, 12, date(2026, 12, 31), ev, cal)
+    plan = r["alternativas"][r["recomendada"]]
+    assert plan["peor_que_fija"] == []
+    for k, e in plan["simulacion"].items():
+        assert e["prob_impago"] <= r["fija"]["simulacion"][k]["prob_impago"] + 0.005, k
+    assert plan["simulacion"]["campana_retrasada_nino"]["prob_impago"] < r["fija"]["simulacion"]["campana_retrasada_nino"]["prob_impago"]

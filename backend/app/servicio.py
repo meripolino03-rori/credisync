@@ -37,10 +37,22 @@ def indicadores(filas: list[FilaCronograma], monto: float, fecha: date, factor: 
     }
 
 
+def _explicar_fija(f, factor: float) -> str:
+    """La cuota fija no sigue el ciclo: se explica cuánto pesa en cada mes."""
+    r = f.ratio_p50
+    if r is None or r > 1:
+        return "No le alcanza: tendría que usar ahorros o atrasarse"
+    if r > factor:
+        return f"Pasa el límite: usa {r:.0%} de lo que le queda"
+    if r < 0.4:
+        return f"En campaña le sobra: usa solo {r:.0%}"
+    return f"Le alcanza: usa {r:.0%} de lo que le queda"
+
+
 def _empaquetar(nombre_clave: str, nombre: str, filas, reglas, u50, u10, grupos, meses, ciclo, monto, tea, plazo, fecha, factor, base) -> dict:
     capa3.anotar(filas, u50, u10)
     for f in filas:
-        f.explicacion = explicar_cuota(f, factor)
+        f.explicacion = explicar_cuota(f, factor) if nombre_clave != "fija" else _explicar_fija(f, factor)
     previo = {m["mes"]: m for m in ciclo["meses"]}[fecha.month]["ventas_p50"]
     sim = simular(meses, ciclo["margen"], ciclo["gastos_fijos"], grupos, [f.cuota for f in filas],
                   [f.saldo_inicial for f in filas], factor, ventas_previo=previo)
@@ -70,17 +82,25 @@ def generar_planes(sector_codigo: str, zona_codigo: str, producto_codigo: str, m
 
     alternativas = {}
     for clave in ("prudente", "equilibrada", "campana"):
-        r = capa3.generar_alternativa(clave, monto, tea, plazo, fecha, ciclo, prod, factor)
+        r = capa3.generar_alternativa(clave, monto, tea, plazo, fecha, ciclo, prod, factor,
+                                      referencia=fija["simulacion"])
         if not r.get("filas"):
             alternativas[clave] = {"alternativa": clave, "nombre": r["nombre"], "viable": False, "motivo": r["motivo"]}
             continue
         alternativas[clave] = _empaquetar(clave, r["nombre"], r["filas"], r["reglas"], r["u50"], r["u10"], r["grupos"],
                                           meses, ciclo, monto, tea, plazo, fecha, factor, prod.base_dias)
+        alternativas[clave]["proteccion_estres"] = r.get("proteccion_estres")
     for a in alternativas.values():
         if a["viable"]:
             a["resumen"] = resumen_alternativa(a, fija, factor)
+            # escenarios en los que esta alternativa tiene más riesgo que la cuota fija (se muestran, no se ocultan)
+            a["peor_que_fija"] = [e["nombre"] for k, e in a["simulacion"].items()
+                                  if e["prob_impago"] > fija["simulacion"][k]["prob_impago"] + 0.005]
 
     viables = [k for k in ("equilibrada", "prudente", "campana") if alternativas[k]["viable"]]
+    # se recomienda la primera alternativa que no tenga más riesgo que la cuota fija en ningún escenario
+    seguras = [k for k in viables if not alternativas[k]["peor_que_fija"]]
+    viables = seguras + [k for k in viables if k not in seguras]
     respuesta = {
         "producto": {"codigo": prod.codigo, "nombre": prod.nombre, "factor": factor, "seguro_mensual": prod.seguro_mensual,
                      "base_dias": prod.base_dias, "tope_capital_cuota": prod.tope_capital_cuota, "tope_capital_top3": prod.tope_capital_top3},
