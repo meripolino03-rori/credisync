@@ -76,7 +76,8 @@ En Supabase, ve al menú **SQL Editor → New query** y ejecuta estos archivos *
 
 1. `supabase/migrations/001_esquema.sql` → crea tablas, funciones, disparadores y la vista de bandeja.
 2. `supabase/migrations/002_seguridad_rls.sql` → activa la seguridad por filas.
-3. `supabase/seed.sql` → carga productos, rubros, zonas, series e índices estacionales.
+3. `supabase/migrations/003_permisos.sql` → da permisos a la API sobre las tablas (sin esto sale *permission denied for table*).
+4. `supabase/seed.sql` → carga productos, rubros, zonas, series e índices estacionales.
 
 Verifica en **Table Editor** que `indices_estacionales` tenga **336 filas** (7 rubros × 4 zonas × 12 meses).
 
@@ -269,3 +270,17 @@ El motor de pagos reproduce al céntimo el cronograma del informe: interés S/ 1
 | "new row violates row-level security" | Estás intentando editar algo que no te pertenece, o una propuesta que ya no está en borrador. |
 | "Cambio no permitido" | Ese rol no puede hacer ese cambio de estado. Revisa los roles con `roles.sql`. |
 | No llega el correo de confirmación | Desactiva **Confirm email** (Paso 3). |
+
+## Diseño de la interfaz
+
+La interfaz sigue la sección 2.4.7 del informe: tres colores con un solo significado cada uno (petróleo para lo que recomienda el sistema y los meses de más venta, lavanda para lo que requiere atención y los meses de compra, carbón para la estructura y la comparación), barra lateral oscura, botones en píldora con la flecha ↗ y una sola acción principal por pantalla. Las capturas de cada pantalla están en `docs/capturas/`.
+
+| Pantalla del informe | Ruta en la app |
+|---|---|
+| 0 · Calendario del negocio | `/nueva` |
+| 1 · Elige el plan de pagos (y "Así es su negocio") | `/planes` |
+| 2 · Por qué cada cuota es así | `/detalle` |
+| 3 · Ajustar cuotas (recalcula al instante) | `/ajustar` |
+| 4 y 5 · Sustento y propuesta en el core | `/sustento` |
+| 6 · Controles y supuestos (Riesgos) | `/propuesta/:id` con rol riesgos |
+| 7 · Comité | `/propuesta/:id` con rol comite |

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useEstado } from '../estado'
-import { Kpi, TablaCuotas } from '../components/Comunes'
+import { Accion, Aviso, Cronograma, CuotaVsUtilidad, Escenarios, Kpi } from '../components/Comunes'
+import { ICheck } from '../components/Iconos'
 import { ESTADOS, fecha, num, pct, soles } from '../lib/formato'
 import type { Cuota, Escenario, Sustento } from '../types'
 
@@ -11,6 +12,7 @@ interface Propuesta {
   tcea: number; total_interes: number; total_pagar: number; ratio_max_p50: number; ratio_max_p10: number
   impago_simulado: number; impago_simulado_fija: number; asesor_id: string; sustento: Sustento | null
   simulacion: { plan: Record<string, Escenario>; fija: Record<string, Escenario> } | null
+  ciclo: { confianza: string; peso_cliente: number } | null
   productos: { nombre: string; factor_cuota_utilidad: number } | null
   evaluaciones: { clientes: { nombre: string; negocio: string } | null } | null
 }
@@ -55,39 +57,103 @@ export default function VerPropuesta() {
     else { setComentario(''); cargar() }
   }
 
-  if (error && !p) return <p className="aviso">{error}</p>
-  if (!p) return <p>Cargando…</p>
+  if (error && !p) return <Aviso titulo="No se pudo abrir la propuesta">{error}</Aviso>
+  if (!p) return <p className="tenue">Cargando…</p>
+  const rol = perfil?.rol ?? 'asesor'
   const factor = Number(p.productos?.factor_cuota_utilidad ?? 0.85)
-  const botones = acciones(p.estado, perfil?.rol ?? 'asesor', p.asesor_id === sesion?.user.id)
+  const botones = acciones(p.estado, rol, p.asesor_id === sesion?.user.id)
+  const principal = botones.find(([k]) => !['observado', 'rechazado'].includes(k))
+  const secundarios = botones.filter(([k]) => ['observado', 'rechazado'].includes(k))
+
+  // Controles automáticos (pantalla 6)
+  const capitales = cuotas.map(c => c.capital).sort((a, b) => b - a)
+  const top1 = (capitales[0] ?? 0) / p.monto
+  const top3 = capitales.slice(0, 3).reduce((a, x) => a + x, 0) / p.monto
+  const sinCapital = cuotas.filter(c => c.capital < 0.01).length
+  const retrasoPlan = p.simulacion?.plan?.campana_retrasada_nino
+  const retrasoFija = p.simulacion?.fija?.campana_retrasada_nino
+  const retrasoAtencion = !!retrasoPlan && (retrasoPlan.prob_impago > 0.1 || (!!retrasoFija && retrasoPlan.prob_impago > retrasoFija.prob_impago))
+  const peor = cuotas.reduce<Cuota | null>((a, c) => (a === null || (c.ratio_p50 ?? 0) > (a.ratio_p50 ?? 0) ? c : a), null)
+  const controles: [boolean, string, string][] = [
+    [p.ratio_max_p50 <= factor, 'Cuota/Utilidad ≤ factor', `máx. ${num(p.ratio_max_p50)} · límite ${num(factor)}`],
+    [top1 <= 0.2 + 1e-6 && top3 <= 0.55 + 1e-6, 'Concentración de capital', `${pct(top1, 1)} · ${pct(top3, 1)}`],
+    [sinCapital === 0, 'Gracia y pendientes', sinCapital === 0 ? 'ninguno' : `${sinCapital} cuota(s) sin capital`],
+    [!retrasoAtencion, 'Campaña retrasada 1 mes + El Niño', retrasoPlan ? `impago ${pct(retrasoPlan.prob_impago, 0)}${retrasoFija ? ` · fija ${pct(retrasoFija.prob_impago, 0)}` : ''}` : 'sin dato'],
+  ]
+
+  // Avance del expediente
+  const ORDEN = ['borrador', 'propuesto', 'validado', 'en_comite', 'aprobado']
+  const idx = p.estado === 'observado' ? 0 : p.estado === 'rechazado' ? 3 : ORDEN.indexOf(p.estado)
+  const pasos: [string, string][] = [
+    ['Propuesta', idx >= 1 ? 'hecho' : 'ahora'],
+    ['Riesgos', idx >= 2 ? 'hecho' : idx === 1 ? 'ahora' : 'futuro'],
+    ['Comité', idx >= 4 || p.estado === 'rechazado' ? 'hecho' : idx === 3 ? 'ahora' : 'futuro'],
+  ]
+  const expediente = p.id.slice(0, 4).toUpperCase()
 
   return (
     <section>
       <div className="encabezado">
-        <div><h1>{p.evaluaciones?.clientes?.nombre} · {p.evaluaciones?.clientes?.negocio}</h1>
-          <p className="tenue">{p.productos?.nombre} · alternativa {p.alternativa} · versión {p.version} · desembolso {fecha(p.fecha_desembolso)}</p></div>
-        <span className={`estado grande ${p.estado}`}>{ESTADOS[p.estado]}</span>
+        <div className="expediente">
+          <span className="icono"><span className="logo" /></span>
+          <div><p className="sobre">{rol === 'comite' ? 'Comité de créditos' : rol === 'riesgos' ? `Revisión de riesgos · ${perfil?.nombre}` : 'Expediente'} · {expediente} · versión {p.version}</p>
+            <h2 style={{ margin: 0, fontSize: '1.75rem' }}>{p.evaluaciones?.clientes?.nombre} · {p.evaluaciones?.clientes?.negocio}</h2></div>
+        </div>
+        <div className="flujo">
+          {pasos.map(([t, e]) => <span key={t} className={e}>{t}</span>)}
+          {['aprobado', 'rechazado', 'observado', 'borrador'].includes(p.estado) &&
+            <span className={p.estado === 'aprobado' ? 'aprobado' : p.estado === 'rechazado' ? 'rechazado' : `estado ${p.estado}`}>{ESTADOS[p.estado]}</span>}
+        </div>
       </div>
-      {error && <p className="aviso">{error}</p>}
+      {error && <Aviso titulo="No se pudo cambiar el estado">{error}</Aviso>}
+
       <div className="kpis">
-        <Kpi titulo="Monto" valor={soles(p.monto)} nota={`${p.plazo_meses} meses · TEA ${pct(p.tea, 2)}`} />
-        <Kpi titulo="TCEA" valor={pct(p.tcea, 2)} />
-        <Kpi titulo="Total a pagar" valor={soles(p.total_pagar)} nota={`interés ${soles(p.total_interes)}`} />
-        <Kpi titulo="Cuota/Utilidad máx." valor={num(p.ratio_max_p50)} nota={`pesimista ${num(p.ratio_max_p10)} · límite ${num(factor)}`} />
-        <Kpi titulo="Impago simulado" valor={pct(p.impago_simulado, 1)} nota={`cuota fija ${pct(p.impago_simulado_fija, 1)}`} />
+        <Kpi color="petroleo" titulo="Cuota/Utilidad máx." valor={num(p.ratio_max_p50)} nota={`pesimista ${num(p.ratio_max_p10)}`} />
+        <Kpi color="lavanda" titulo="Capital en 3 mayores" valor={pct(top3, 0)} nota={`mayor cuota ${pct(top1, 1)}`} />
+        <Kpi color="carbon" titulo="Interés total" valor={soles(p.total_interes).replace(/\.\d\d$/, '')} nota={`total a pagar ${soles(p.total_pagar)}`} />
+        <Kpi color="gris" titulo="TCEA" valor={pct(p.tcea, 2)} nota={`${p.productos?.nombre} · TEA ${pct(p.tea, 0)}`} />
       </div>
+
+      <div className="grilla2 separa">
+        <div>
+          <h3>Controles y supuestos</h3>
+          {controles.map(([ok, t, d]) => (
+            <div key={t} className={`control ${ok ? '' : 'atencion'}`}>
+              <i className={ok ? 'c-petroleo' : 'c-lavanda'}>{ok ? <ICheck /> : '!'}</i><b>{t}</b><span>{d}</span>
+            </div>
+          ))}
+          <div className="ciclo-cab" style={{ alignItems: 'center' }}>
+            {p.ciclo && <span className="contador c-gris">Confianza <b style={{ color: 'var(--lavanda-osc)' }}>{p.ciclo.confianza}</b></span>}
+            <span className="tenue">sector + calendario · {p.alternativa} · {p.plazo_meses} meses · desembolso {fecha(p.fecha_desembolso)}{peor ? ` · cuota más exigente: ${peor.numero}` : ''}</span>
+          </div>
+        </div>
+        <div className="panel">
+          <h3>Escenarios · impago y pérdida esperada</h3>
+          {p.simulacion ? <Escenarios plan={p.simulacion.plan} fija={p.simulacion.fija} /> : <p className="tenue">Sin simulación guardada.</p>}
+          {p.sustento && <p className="destacado" style={{ marginTop: 14 }}>{p.sustento.recomendacion}</p>}
+        </div>
+      </div>
+
+      <div className="panel"><h3>Cuota vs. utilidad por periodo</h3><CuotaVsUtilidad cuotas={cuotas} factor={factor} /></div>
+
       {botones.length > 0 && (
-        <div className="tarjeta">
+        <div className="panel blanco">
           <h3>Tu decisión</h3>
-          <label>Comentario (obligatorio para observar)<textarea value={comentario} onChange={e => setComentario(e.target.value)} rows={2} /></label>
-          <div className="acciones izq">{botones.map(([k, t]) => <button key={k} className={k === 'observado' || k === 'rechazado' ? 'sec' : ''} onClick={() => cambiar(k)}>{t}</button>)}</div>
+          <label>Comentario <small>obligatorio para observar o rechazar</small><textarea value={comentario} onChange={e => setComentario(e.target.value)} rows={2} /></label>
+          <div className="acciones">
+            {secundarios.map(([k, t]) => <button key={k} onClick={() => cambiar(k)}>{k === 'observado' ? (rol === 'comite' ? 'Pedir ajustes' : 'Observar') : t}</button>)}
+            {principal && <Accion color={principal[0] === 'propuesto' ? 'carbon' : 'petroleo'} onClick={() => cambiar(principal[0])}>{principal[0] === 'aprobado' ? 'Aprobar plan' : principal[1]}</Accion>}
+          </div>
         </div>
       )}
-      <div className="tarjeta"><h3>Cronograma</h3><TablaCuotas cuotas={cuotas} factor={factor} /></div>
+
+      <Cronograma cuotas={cuotas} factor={factor} />
       <div className="grilla2">
         {p.sustento && (
-          <div className="tarjeta"><h3>Sustento</h3><p>{p.sustento.resumen}</p><ul className="reglas">{p.sustento.reglas.map(x => <li key={x}>{x}</li>)}</ul></div>
+          <div className="panel"><h3>Sustento</h3><p style={{ marginTop: 0 }}>{p.sustento.resumen}</p>
+            <ul className="lista-reglas">{p.sustento.reglas.map(x => { const ok = !x.startsWith('✘'); return <li key={x} className={ok ? '' : 'falla'}><i>{ok ? '✓' : '!'}</i><div>{x.replace(/^[✔✘]\s*/, '')}</div></li> })}</ul></div>
         )}
-        <div className="tarjeta"><h3>Historial (auditoría)</h3>
+        <div className="panel"><h3>Historial (auditoría)</h3>
           <ul className="historial">{eventos.map(e => (
             <li key={e.id}><b>{fecha(e.creado_en)}</b> · {e.perfiles?.nombre ?? '—'} · {e.accion === 'crear' ? 'creó la propuesta' : `${ESTADOS[e.estado_anterior ?? ''] ?? e.estado_anterior} → ${ESTADOS[e.estado_nuevo ?? ''] ?? e.estado_nuevo}`}
               {e.comentario && <><br /><i>{e.comentario}</i></>}</li>))}

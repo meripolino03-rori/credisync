@@ -3,7 +3,8 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { useEstado } from '../estado'
 import { api } from '../lib/api'
 import { supabase } from '../lib/supabase'
-import { Kpi, TablaCuotas } from '../components/Comunes'
+import { Accion, Aviso, Kpi, TablaCuotas } from '../components/Comunes'
+import { IArchivo } from '../components/Iconos'
 import { fecha, num, pct, soles } from '../lib/formato'
 import type { Plan, Sustento as TSustento, Trabajo } from '../types'
 
@@ -33,6 +34,15 @@ export async function guardarPropuesta(trabajo: Trabajo, plan: Plan, sustento: T
     if (e.error) throw e.error
   }
   return p.data.id
+}
+
+function descargarCsv(plan: Plan, nombre: string) {
+  const cab = ['numero', 'vence', 'dias', 'etapa', 'seguro', 'interes', 'capital', 'cuota', 'saldo', 'cuota_utilidad', 'explicacion']
+  const filas = plan.cuotas.map(c => [c.numero, c.fecha_vencimiento, c.dias, c.etapa, c.seguro, c.interes, c.capital, c.cuota, c.saldo_final, c.ratio_p50 ?? '', `"${c.explicacion.replace(/"/g, "'")}"`].join(','))
+  const blob = new Blob(['\ufeff' + [cab.join(','), ...filas].join('\n')], { type: 'text/csv;charset=utf-8' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob); a.download = `Cronograma por ciclo - ${nombre}.csv`; a.click()
+  URL.revokeObjectURL(a.href)
 }
 
 export default function Sustento() {
@@ -66,15 +76,31 @@ export default function Sustento() {
 
   return (
     <section>
-      <div className="encabezado no-imprimir">
-        <div><h1>Sustento para el comité</h1><p className="tenue">Pantalla 4 · informe de una página con las cifras del motor.</p></div>
-        <div className="botones">
-          <button className="sec" onClick={() => window.print()}>Imprimir o guardar PDF</button>
-          <button className="sec" disabled={ocupado || !plan.viable} onClick={() => guardar(false)}>Guardar borrador</button>
-          <button disabled={ocupado || !plan.viable} onClick={() => guardar(true)}>Enviar a Riesgos</button>
+      <div className="no-imprimir">
+        <div className="encabezado">
+          <div><p className="sobre">Sistema core (simulado) · {trabajo.cliente.nombre}</p><h1>Propuesta de crédito</h1></div>
         </div>
+        {error && <Aviso titulo="No se pudo completar">{error}</Aviso>}
+        <div className="grilla2 separa">
+          <div>
+            <div className="fila-core c-gris"><span>Producto</span><b>{r.producto.nombre}</b></div>
+            <div className="fila-core c-gris"><span>Monto · TEA</span><b>{soles(plan.monto).replace('.00', '')} · {pct(plan.tea, 0)}</b></div>
+            <div className="fila-core c-petroleo"><span>Cronograma</span><b>Por ciclo · {plan.cuotas.length} cuotas</b></div>
+            <div className="fila-core c-gris"><span>Opción</span><b>{plan.nombre}{trabajo.ajustada ? ' (ajustada)' : ''}</b></div>
+          </div>
+          <div>
+            <h3>Adjuntos</h3>
+            <button className="adjunto" onClick={() => window.print()}><i className="c-lavanda"><IArchivo /></i>Resumen para comité.pdf</button>
+            <button className="adjunto" onClick={() => descargarCsv(plan, trabajo.cliente.nombre)}><i className="c-carbon"><IArchivo /></i>Cronograma por ciclo.csv</button>
+            <div className="acciones" style={{ marginTop: 14 }}>
+              <button disabled={ocupado || !plan.viable} onClick={() => guardar(false)}>Guardar borrador</button>
+            </div>
+          </div>
+        </div>
+        <Accion color="carbon" disabled={ocupado || !plan.viable} onClick={() => guardar(true)}>{ocupado ? 'Guardando…' : 'Enviar a Riesgos'}</Accion>
+        <h2 style={{ margin: '30px 0 14px' }}>Sustento para el comité <span className="tenue" style={{ fontSize: '1rem' }}>· una página, generado con las cifras del motor</span></h2>
       </div>
-      {error && <p className="aviso">{error}</p>}
+
       <article className="tarjeta hoja">
         <header className="hoja-cab">
           <div className="marca"><span className="logo" />CrediSync</div>
@@ -84,15 +110,15 @@ export default function Sustento() {
         {s && <>
           <p>{s.resumen}</p>
           <div className="kpis">
-            <Kpi titulo="Monto y plazo" valor={soles(plan.monto)} nota={`${plan.plazo_meses} meses · TEA ${pct(plan.tea, 2)}`} />
-            <Kpi titulo="TCEA" valor={pct(plan.indicadores.tcea, 2)} />
-            <Kpi titulo="Cuota/Utilidad máx." valor={num(plan.indicadores.ratio_max_p50)} nota={`límite ${num(r.producto.factor)}`} />
-            <Kpi titulo="Impago simulado" valor={pct(plan.simulacion.base.prob_impago, 1)} nota={`cuota fija: ${pct(r.fija.simulacion.base.prob_impago, 1)}`} />
+            <Kpi color="petroleo" titulo="Cuota/Utilidad máx." valor={num(plan.indicadores.ratio_max_p50)} nota={`límite ${num(r.producto.factor)}`} />
+            <Kpi color="lavanda" titulo="Impago simulado" valor={pct(plan.simulacion.base.prob_impago, 1)} nota={`cuota fija: ${pct(r.fija.simulacion.base.prob_impago, 1)}`} />
+            <Kpi color="carbon" titulo="Interés total" valor={soles(plan.indicadores.total_interes).replace(/\.\d\d$/, '')} nota={`fija: ${soles(r.fija.indicadores.total_interes).replace(/\.\d\d$/, '')}`} />
+            <Kpi color="gris" titulo="TCEA" valor={pct(plan.indicadores.tcea, 2)} nota={`${soles(plan.monto)} · ${plan.plazo_meses} meses`} />
           </div>
           <h4>Puntos clave</h4><ul>{s.puntos.map(x => <li key={x}>{x}</li>)}</ul>
           <h4>Prueba de riesgo</h4><ul>{s.riesgo.map(x => <li key={x}>{x}</li>)}</ul>
-          <h4>Cronograma</h4><TablaCuotas cuotas={plan.cuotas} factor={r.producto.factor} conExplicacion={false} />
-          <h4>Reglas de la Caja</h4><ul className="reglas">{s.reglas.map(x => <li key={x}>{x}</li>)}</ul>
+          <h4>Cronograma</h4><TablaCuotas cuotas={plan.cuotas} factor={r.producto.factor} />
+          <h4>Reglas de la Caja</h4><ul>{s.reglas.map(x => <li key={x}>{x}</li>)}</ul>
           <p className="destacado"><b>Recomendación:</b> {s.recomendacion}</p>
           <p className="tenue pequeno">Elaborado con CrediSync. Cifras calculadas por el motor; el asistente solo redacta. Prototipo con datos sintéticos.</p>
         </>}

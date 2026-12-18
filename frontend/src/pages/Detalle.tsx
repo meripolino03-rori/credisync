@@ -1,6 +1,6 @@
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useEstado } from '../estado'
-import { Kpi, ListaReglas, TablaCuotas, TablaRiesgo } from '../components/Comunes'
+import { Accion, ChipsReglas, Cronograma, CuotaVsUtilidad, Escenarios, Kpi, PorQue } from '../components/Comunes'
 import { num, pct, soles } from '../lib/formato'
 
 export default function Detalle() {
@@ -10,25 +10,57 @@ export default function Detalle() {
   if (!trabajo?.respuesta || !plan) return <Navigate to="/planes" />
   const r = trabajo.respuesta
   const ind = plan.indicadores
+  const fija = r.fija.indicadores
+  const usoFactor = Math.min(ind.ratio_max_p50 / r.producto.factor, 1)
+  const retraso = plan.simulacion.campana_retrasada_nino
+
   return (
     <section>
       <div className="encabezado">
-        <div><h1>Detalle · {plan.nombre}</h1><p className="tenue">Pantalla 2 · cuota por cuota, con la explicación de cada una.</p></div>
-        <div className="botones"><button className="sec" onClick={() => nav('/ajustar')}>Ajustar cuotas</button><button onClick={() => nav('/sustento')}>Preparar sustento</button></div>
+        <div>
+          <p className="sobre">Opción {plan.nombre.toLowerCase()}{trabajo.ajustada ? ' · ajustada por el asesor' : ''} · {trabajo.cliente.nombre}</p>
+          <h1>Por qué cada cuota es así</h1>
+        </div>
+        <span className="tenue">periodo · cuota · Cuota/Utilidad</span>
       </div>
-      {plan.resumen && <p className="destacado">{plan.resumen}</p>}
+      {plan.resumen && <p className="destacado separa">{plan.resumen}</p>}
+      <div className="separa"><PorQue cuotas={plan.cuotas} factor={r.producto.factor} /></div>
+
+      <div className="panel">
+        <div className="ciclo-cab">
+          <h2>Holgura recomendada</h2>
+          <span className="contador c-blanco" style={{ background: 'white' }}>factor {num(r.producto.factor)} <b>{num(ind.ratio_max_p50)}</b></span>
+        </div>
+        <div className="holgura-pista">
+          <div className="lleno c-petroleo" style={{ width: `max(52px, ${usoFactor * 100}%)` }} />
+          <div className="perilla" style={{ left: `max(52px, ${usoFactor * 100}%)` }} />
+        </div>
+        <p style={{ margin: 0, color: '#555' }}>La cuota más exigente usa el <b>{pct(usoFactor)}</b> del límite del producto; en el escenario pesimista llega a {num(ind.ratio_max_p10)}. <b>El asesor puede bajarla</b> en el paso Ajustar según lo que vio en campo.</p>
+        <ChipsReglas reglas={plan.reglas} />
+      </div>
+
       <div className="kpis">
-        <Kpi titulo="Total a pagar" valor={soles(ind.total_pagar)} nota={`interés ${soles(ind.total_interes)} · seguro ${soles(ind.total_seguro)}`} />
-        <Kpi titulo="TCEA" valor={pct(ind.tcea, 2)} nota={`TEA ${pct(plan.tea, 2)}`} />
-        <Kpi titulo="Cuota/Utilidad máxima" valor={num(ind.ratio_max_p50)} nota={`pesimista: ${num(ind.ratio_max_p10)} · límite ${num(r.producto.factor)}`} />
-        <Kpi titulo="Concentración" valor={pct(ind.concentracion_max, 1)} nota={`tres mayores: ${pct(ind.concentracion_top3, 1)}`} />
-        <Kpi titulo="Interés frente a cuota fija" valor={soles(r.fija.indicadores.total_interes - ind.total_interes)} nota="ahorro para el cliente" />
+        <Kpi color="petroleo" titulo="Cuota/Utilidad máx." valor={num(ind.ratio_max_p50)} nota={`pesimista ${num(ind.ratio_max_p10)}`} />
+        <Kpi color="lavanda" titulo="Capital en 3 mayores" valor={pct(ind.concentracion_top3, 0)} nota={`mayor cuota ${pct(ind.concentracion_max, 1)}`} />
+        <Kpi color="carbon" titulo="Interés total" valor={soles(ind.total_interes).replace(/\.\d\d$/, '')} nota={`fija: ${soles(fija.total_interes).replace(/\.\d\d$/, '')}`} />
+        <Kpi color="gris" titulo="TCEA" valor={pct(ind.tcea, 2)} nota={`mismo TEA ${pct(plan.tea, 0)}`} />
       </div>
-      <div className="tarjeta"><h3>Cronograma</h3><TablaCuotas cuotas={plan.cuotas} factor={r.producto.factor} /></div>
-      <div className="grilla2">
-        <div className="tarjeta"><h3>Reglas de la Caja</h3><ListaReglas reglas={plan.reglas} /></div>
-        <div className="tarjeta"><h3>Prueba de riesgo (Monte Carlo, 2,000 trayectorias)</h3><TablaRiesgo plan={plan} fija={r.fija} />
-          <p className="tenue pequeno">Simulación con datos sintéticos. El cliente empieza con un pequeño colchón y guarda una parte de lo que le sobra en cada periodo.</p></div>
+
+      <div className="grilla2 separa">
+        <div className="panel"><h3>Cuota vs. utilidad por periodo</h3><CuotaVsUtilidad cuotas={plan.cuotas} fija={r.fija} factor={r.producto.factor} /></div>
+        <div className="panel">
+          <h3>Escenarios · impago y pérdida esperada</h3>
+          <Escenarios plan={plan.simulacion} fija={r.fija.simulacion} />
+          {retraso && <p className="destacado" style={{ marginTop: 14 }}>
+            Si la campaña se retrasa un mes y llega El Niño, el impago simulado del plan es {pct(retraso.prob_impago, 0)} frente a {pct(r.fija.simulacion.campana_retrasada_nino?.prob_impago, 0)} de la cuota fija. Simulación Monte Carlo de 2,000 trayectorias con datos sintéticos.</p>}
+        </div>
+      </div>
+
+      <Cronograma cuotas={plan.cuotas} factor={r.producto.factor} />
+      <div className="acciones">
+        <button onClick={() => nav('/planes')}>Cambiar de plan</button>
+        <button onClick={() => nav('/ajustar')}>Ajustar cuotas</button>
+        <Accion color="petroleo" onClick={() => nav('/sustento')}>Preparar sustento</Accion>
       </div>
     </section>
   )

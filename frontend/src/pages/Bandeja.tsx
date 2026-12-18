@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useEstado } from '../estado'
 import { ESTADOS, fecha, num, pct, soles } from '../lib/formato'
+import { Aviso } from '../components/Comunes'
+import { IFlecha } from '../components/Iconos'
 
 interface Fila {
   id: string; estado: string; alternativa: string; version: number; monto: number; plazo_meses: number; tcea: number
@@ -24,34 +26,30 @@ export default function Bandeja() {
     q.then(({ data, error }) => { if (error) setError(error.message); else setFilas((data ?? []) as Fila[]) })
   }, [filtro, perfil?.rol])
 
+  const FILTROS: [string, string][] = [['pendientes', 'Pendientes para mi rol'], ['todas', 'Todas'], ...Object.entries(ESTADOS)]
   return (
     <section>
       <div className="encabezado">
-        <div><h1>Bandeja {perfil?.rol === 'comite' ? 'del comité' : 'de Riesgos'}</h1>
-          <p className="tenue">Pantallas 6 y 7 · propuestas que esperan tu revisión.</p></div>
-        <select value={filtro} onChange={e => setFiltro(e.target.value)}>
-          <option value="pendientes">Pendientes para mi rol</option><option value="todas">Todas</option>
-          {Object.entries(ESTADOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
+        <div><p className="sobre">{perfil?.rol === 'comite' ? 'Comité de créditos' : 'Revisión de riesgos'} · {perfil?.nombre}</p>
+          <h1>{perfil?.rol === 'comite' ? 'Expedientes en comité' : 'Propuestas por revisar'}</h1></div>
+        <span className="contador c-lavanda-clara">En la bandeja <b>{filas.length}</b></span>
       </div>
-      {error && <p className="aviso">{error}</p>}
-      <div className="tarjeta">
-        {filas.length === 0 ? <p className="vacio">No hay propuestas en esta bandeja.</p> : (
-          <table>
-            <thead><tr><th>Cliente</th><th>Rubro · zona</th><th>Asesor</th><th className="d">Monto</th><th className="d">TCEA</th>
-              <th className="d">Cuota/Util. máx.</th><th className="d">Impago plan / fija</th><th>Estado</th><th>Actualizado</th><th></th></tr></thead>
-            <tbody>{filas.map(f => (
-              <tr key={f.id}>
-                <td><b>{f.cliente}</b><br /><small>{f.negocio}</small></td><td>{f.sector}<br /><small>{f.zona}</small></td><td>{f.asesor}</td>
-                <td className="d">{soles(f.monto)}<br /><small>{f.plazo_meses} meses · {f.alternativa}</small></td><td className="d">{pct(f.tcea, 2)}</td>
-                <td className="d">{num(f.ratio_max_p50)} / {num(f.ratio_max_p10)}</td>
-                <td className="d">{pct(f.impago_simulado, 1)} / {pct(f.impago_simulado_fija, 1)}</td>
-                <td><span className={`estado ${f.estado}`}>{ESTADOS[f.estado]}</span></td><td>{fecha(f.actualizado_en)}</td>
-                <td><Link to={`/propuesta/${f.id}`}>Revisar</Link></td>
-              </tr>))}
-            </tbody>
-          </table>
-        )}
+      <div className="chips separa">
+        {FILTROS.map(([k, t]) => (
+          <button key={k} className={`chico ${filtro === k ? 'c-petroleo' : ''}`} onClick={() => setFiltro(k)}>{t}</button>
+        ))}
+      </div>
+      {error && <Aviso titulo="No se pudo leer la bandeja">{error}</Aviso>}
+      <div className="panel">
+        {filas.length === 0 ? <p className="vacio">No hay propuestas en esta bandeja.</p> : filas.map(f => (
+          <Link key={f.id} to={`/propuesta/${f.id}`} className="fila-exp">
+            <div><b>{f.cliente}</b><small>{f.negocio} · {f.sector}, {f.zona}</small></div>
+            <div><b>{soles(f.monto)}</b><small>{f.plazo_meses} meses · {f.alternativa} · TCEA {pct(f.tcea, 2)}</small></div>
+            <div><b>Cuota/Util. {num(f.ratio_max_p50)}</b><small>impago {pct(f.impago_simulado, 1)} · fija {pct(f.impago_simulado_fija, 1)}</small></div>
+            <div><span className={`estado ${f.estado}`}>{ESTADOS[f.estado]}</span><small>{f.asesor} · {fecha(f.actualizado_en)}</small></div>
+            <span className="flecha chica"><IFlecha /></span>
+          </Link>
+        ))}
       </div>
     </section>
   )
