@@ -73,7 +73,7 @@ export default function Sustento() {
   const datos: DatosInforme = {
     version: trabajo.padre ? trabajo.padre.version + 1 : 1, estado: 'borrador', fechaEmision: new Date().toISOString(),
     asesor: perfil?.nombre || 'Asesor de negocios', tienda: perfil?.tienda,
-    cliente: { nombre: trabajo.cliente.nombre, documento: trabajo.cliente.documento, negocio: trabajo.cliente.negocio, rubro: r.ciclo.sector, zona: r.ciclo.zona,
+    cliente: { nombre: trabajo.cliente.nombre, documento: trabajo.cliente.documento, ruc: trabajo.cliente.ruc, telefono: trabajo.cliente.telefono, direccion: trabajo.cliente.direccion, negocio: trabajo.cliente.negocio, rubro: r.ciclo.sector, zona: r.ciclo.zona,
       formal: trabajo.cliente.formal, tipo: trabajo.solicitud?.tipo, verificacion: trabajo.solicitud?.verificacion },
     credito: { producto: r.producto.nombre, monto: plan.monto, tea: plan.tea, plazo: plan.plazo_meses, desembolso: plan.fecha_desembolso, factor: r.producto.factor, alternativa: trabajo.ajustada ? 'ajustada' : plan.alternativa },
     evaluacion: trabajo.evaluacion, ciclo: r.ciclo, cuotas: plan.cuotas,

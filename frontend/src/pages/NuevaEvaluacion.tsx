@@ -1,24 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { api } from '../lib/api'
 import { useEstado } from '../estado'
 import { Accion, Aviso } from '../components/Comunes'
 import { IEjemplo, IMas, IVolver } from '../components/Iconos'
+import { TablaCartera, useCartera } from '../components/Cartera'
 import { MESES, fecha, pct, soles } from '../lib/formato'
 import type { Calendario, ClienteEncontrado, ClienteForm, CreditoForm, EvaluacionDatos, Producto, Sector, SolicitudForm, TipoSolicitud, Zona } from '../types'
 
 type Form = { cliente: ClienteForm; evaluacion: EvaluacionDatos; calendario: Calendario; credito: CreditoForm; solicitud: SolicitudForm }
 
 const EJEMPLO: Form = {
-  cliente: { documento: '45678912', nombre: 'Rosa Paredes', negocio: 'Librería Rosita (útiles escolares)', sector: 'UTILES', zona: 'TRU', formal: true },
+  cliente: { documento: '45678912', ruc: '10456789121', telefono: '949 123 456', direccion: 'Jr. Pizarro 512, Trujillo', nombre: 'Rosa Paredes Vásquez', negocio: 'Librería Rosita (útiles escolares)', sector: 'UTILES', zona: 'TRU', formal: true },
   evaluacion: { ventas_mensuales_promedio: 3800, costo_ventas_pct: 0.35, gastos_operativos: 300, gastos_familiares: 170, otras_cuotas: 0 },
   calendario: { meses_altos: [1, 2, 3], meses_bajos: [4, 5, 6, 8, 9], pct_mes_bueno: 0.8, meses_compra: [12], dias_cobranza: 0, fechas_especiales: 'Inicio de clases (marzo) y campaña navideña', ventas_registradas: null },
   credito: { producto: 'MYPE-MICRO', monto: 12000, tea: 0.32, plazo_meses: 12, fecha_desembolso: '2026-12-31', factor_asesor: null },
   solicitud: { tipo: 'admision', verificacion: 'Cuaderno de ventas' },
 }
 const VACIO: Form = {
-  cliente: { documento: '', nombre: '', negocio: '', sector: '', zona: '', formal: false },
+  cliente: { documento: '', ruc: '', telefono: '', direccion: '', nombre: '', negocio: '', sector: '', zona: '', formal: false },
   evaluacion: { ventas_mensuales_promedio: 0, costo_ventas_pct: 0.5, gastos_operativos: 0, gastos_familiares: 0, otras_cuotas: 0 },
   calendario: { meses_altos: [], meses_bajos: [], pct_mes_bueno: 0.3, meses_compra: [], dias_cobranza: 0, fechas_especiales: '', ventas_registradas: null },
   credito: { producto: 'MYPE-MICRO', monto: 5000, tea: 0.36, plazo_meses: 12, fecha_desembolso: new Date().toISOString().slice(0, 10), factor_asesor: null },
@@ -65,6 +66,11 @@ export default function NuevaEvaluacion() {
   const [nuevoRubro, setNuevoRubro] = useState<{ nombre: string; base: string } | null>(null)
   const [verVentas, setVerVentas] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
+  const [params] = useSearchParams()
+  const [consulta, setConsulta] = useState('')
+  const [verCartera, setVerCartera] = useState(false)
+  const [textoCartera, setTextoCartera] = useState('')
+  const cartera = useCartera(textoCartera, verCartera)
 
   const cargarSectores = async () => {
     const s = await supabase.from('sectores').select('*').order('nombre')
@@ -83,6 +89,11 @@ export default function NuevaEvaluacion() {
     })
   }, [])
 
+  useEffect(() => {
+    const d = params.get('doc')
+    if (d && !corrigiendo) { setConsulta(d); buscar(d) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   const cli = (k: keyof ClienteForm, v: string | boolean) => setF({ ...f, cliente: { ...f.cliente, [k]: v } })
   const eva = (k: keyof EvaluacionDatos, v: number) => setF({ ...f, evaluacion: { ...f.evaluacion, [k]: v } })
   const cal = <K extends keyof Calendario>(k: K, v: Calendario[K]) => setF({ ...f, calendario: { ...f.calendario, [k]: v } })
@@ -96,18 +107,21 @@ export default function NuevaEvaluacion() {
   const utilidad = operativa - e.gastos_familiares - e.otras_cuotas
 
   // ---- Búsqueda del cliente en la base de la Caja ----
-  const buscar = async (doc = f.cliente.documento.trim()) => {
-    if (doc.length < 8 || busqueda?.doc === doc) return
+  const buscar = async (texto = consulta) => {
+    const doc = texto.replace(/\D/g, '')
+    if (doc.length < 8) { setError('Escribe un DNI (8 dígitos) o un RUC (11 dígitos), o elige al cliente en la cartera.'); return }
     setBuscando(true)
     const { data, error: err } = await supabase.rpc('buscar_cliente', { p_documento: doc })
     setBuscando(false)
     if (err) { setError(err.message.includes('buscar_cliente') ? 'Falta ejecutar el archivo 004_flujo_asesor.sql en Supabase para buscar clientes.' : err.message); return }
     const r = data as ClienteEncontrado | null
+    setError(null)
     setBusqueda({ doc, r })
+    if (!r) setF(prev => ({ ...prev, cliente: { ...VACIO.cliente, documento: doc.length === 8 ? doc : '', ruc: doc.length === 11 ? doc : '', formal: doc.length === 11 } }))
     if (r) {
       setF(prev => ({
         ...prev,
-        cliente: { ...prev.cliente, documento: doc, nombre: r.nombre, negocio: r.negocio, sector: r.sector, zona: r.zona, formal: r.formal },
+        cliente: { ...prev.cliente, documento: r.documento ?? doc, ruc: r.ruc ?? '', telefono: r.telefono ?? '', direccion: r.direccion ?? '', nombre: r.nombre, negocio: r.negocio, sector: r.sector, zona: r.zona, formal: r.formal },
         evaluacion: r.evaluacion ? {
           ventas_mensuales_promedio: Number(r.evaluacion.ventas_mensuales_promedio), costo_ventas_pct: Number(r.evaluacion.costo_ventas_pct),
           gastos_operativos: Number(r.evaluacion.gastos_operativos), gastos_familiares: Number(r.evaluacion.gastos_familiares), otras_cuotas: Number(r.evaluacion.otras_cuotas),
@@ -167,10 +181,11 @@ export default function NuevaEvaluacion() {
       if (!sector || !zona || !producto) throw new Error('Elige el rubro, la zona y el producto')
       const { data: user } = await supabase.auth.getUser()
       const c = await supabase.from('clientes').upsert({
-        documento: f.cliente.documento.trim(), nombre: f.cliente.nombre, negocio: f.cliente.negocio,
+        documento: f.cliente.documento.trim(), ruc: f.cliente.ruc || null, telefono: f.cliente.telefono || null, direccion: f.cliente.direccion || null,
+        nombre: f.cliente.nombre, negocio: f.cliente.negocio,
         sector_id: sector.id, zona_id: zona.id, formal: f.cliente.formal, asesor_id: user.user?.id,
       }, { onConflict: 'asesor_id,documento' }).select('id').single()
-      if (c.error) throw c.error
+      if (c.error) throw new Error(/ruc|telefono|direccion/.test(c.error.message) ? 'Falta ejecutar el archivo 005_cartera_clientes.sql en Supabase.' : c.error.message)
       const evn = await supabase.from('evaluaciones').insert({
         cliente_id: c.data.id, ...f.evaluacion, tipo_solicitud: f.solicitud.tipo, verificacion_ventas: f.solicitud.verificacion || null,
       }).select('id').single()
@@ -193,7 +208,7 @@ export default function NuevaEvaluacion() {
   const sector = sectores.find(x => x.codigo === f.cliente.sector)
   const zona = zonas.find(x => x.codigo === f.cliente.zona)
   const nombresMeses = (xs: number[]) => xs.length ? xs.map(m => MESES[m - 1]).join(', ') : '—'
-  const r = busqueda?.doc === f.cliente.documento.trim() ? busqueda.r : undefined
+  const r = busqueda ? busqueda.r : undefined
 
   return (
     <form ref={formRef} className="pantalla" onSubmit={alEnviar}>
@@ -219,16 +234,15 @@ export default function NuevaEvaluacion() {
           <div className="panel flex scroll">
             <h3>¿Quién es el cliente?</h3>
             <div className="buscador">
-              <label style={{ flex: 1, marginBottom: 0 }}>DNI o RUC
-                <input value={f.cliente.documento} required inputMode="numeric" minLength={8} maxLength={11} placeholder="8 dígitos (DNI) u 11 (RUC)"
-                  onChange={ev => cli('documento', ev.target.value.replace(/\D/g, ''))}
-                  onBlur={() => buscar()} onKeyDown={ev => { if (ev.key === 'Enter') { ev.preventDefault(); buscar() } }} />
-              </label>
-              <button type="button" onClick={() => buscar()} disabled={buscando || f.cliente.documento.length < 8}>{buscando ? 'Buscando…' : 'Buscar en la Caja'}</button>
+              <input value={consulta} inputMode="numeric" placeholder="DNI o RUC del cliente" aria-label="Buscar cliente por DNI o RUC"
+                onChange={ev => setConsulta(ev.target.value.replace(/\D/g, '').slice(0, 11))}
+                onKeyDown={ev => { if (ev.key === 'Enter') { ev.preventDefault(); buscar() } }} />
+              <button type="button" onClick={() => buscar()} disabled={buscando || consulta.length < 8}>{buscando ? 'Buscando…' : 'Buscar'}</button>
+              <button type="button" className="primario" onClick={() => setVerCartera(true)}>Ver cartera</button>
             </div>
             {r !== undefined && (r
               ? <p className="hallazgo si">Cliente registrado · {r.propuestas} propuesta(s){r.aprobadas > 0 ? `, ${r.aprobadas} aprobada(s), la última el ${fecha(r.ultima_aprobada!)}` : ''}. Se cargaron sus datos{r.evaluacion ? ` y su evaluación del ${fecha(r.evaluacion.fecha)}` : ''}: <b>verifícalos en la visita</b>.</p>
-              : <p className="hallazgo">Cliente nuevo para la Caja: completa sus datos.</p>)}
+              : <p className="hallazgo">No está en la cartera de la Caja: es un cliente nuevo, completa sus datos.</p>)}
             <div className="segmentos" role="radiogroup" aria-label="Tipo de solicitud">
               {TIPOS.map(([k, t, d]) => (
                 <button type="button" key={k} className={f.solicitud.tipo === k ? 'on' : ''} onClick={() => sol('tipo', k)} title={d}>{t}<small>{d}</small></button>
@@ -236,7 +250,9 @@ export default function NuevaEvaluacion() {
             </div>
             <div className="grilla2">
               <label>Nombre completo<input value={f.cliente.nombre} onChange={ev => cli('nombre', ev.target.value)} required /></label>
+              <label>DNI del titular<input value={f.cliente.documento} onChange={ev => cli('documento', ev.target.value.replace(/\D/g, '').slice(0, 8))} required inputMode="numeric" pattern="[0-9]{8}" title="8 dígitos" /></label>
               <label>Nombre del negocio<input value={f.cliente.negocio} onChange={ev => cli('negocio', ev.target.value)} required placeholder="Ej.: Librería Rosita" /></label>
+              <label>RUC {f.cliente.formal ? '' : <small>si tiene</small>}<input value={f.cliente.ruc ?? ''} onChange={ev => { const v = ev.target.value.replace(/\D/g, '').slice(0, 11); setF({ ...f, cliente: { ...f.cliente, ruc: v, formal: v.length === 11 ? true : f.cliente.formal } }) }} required={f.cliente.formal} inputMode="numeric" pattern="(10|15|17|20)[0-9]{9}" title="11 dígitos, empieza con 10, 15, 17 o 20" /></label>
               {nuevoRubro ? (
                 <div className="nuevo-rubro">
                   <div className="grilla2">
@@ -262,6 +278,8 @@ export default function NuevaEvaluacion() {
               )}
               <label>Zona<select value={f.cliente.zona} onChange={ev => cli('zona', ev.target.value)} required>
                 <option value="">Elige la zona…</option>{zonas.map(z => <option key={z.id} value={z.codigo}>{z.nombre} ({z.region})</option>)}</select></label>
+              <label>Teléfono<input value={f.cliente.telefono ?? ''} onChange={ev => cli('telefono', ev.target.value)} inputMode="tel" /></label>
+              <label>Dirección del negocio<input value={f.cliente.direccion ?? ''} onChange={ev => cli('direccion', ev.target.value)} /></label>
               <label className="check"><input type="checkbox" checked={f.cliente.formal} onChange={ev => cli('formal', ev.target.checked)} /> Negocio formal (tiene RUC)</label>
             </div>
           </div>
@@ -383,6 +401,23 @@ export default function NuevaEvaluacion() {
             </dl>
             <div className="estira" />
             <p className="ayuda" style={{ marginBottom: 4 }}>CrediSync estimará el ciclo del negocio y calculará tres planes de pago, además de la cuota fija para comparar.</p>
+          </div>
+        </div>
+      )}
+
+      {verCartera && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label="Cartera de clientes" onClick={() => setVerCartera(false)}>
+          <div className="modal-caja" onClick={ev => ev.stopPropagation()}>
+            <div className="panel-cab">
+              <h2 style={{ margin: 0 }}>Elegir de la cartera de la Caja</h2>
+              <button type="button" className="chico" onClick={() => setVerCartera(false)}>Cerrar</button>
+            </div>
+            <input autoFocus type="search" placeholder="Buscar por nombre, negocio, DNI o RUC" value={textoCartera} onChange={ev => setTextoCartera(ev.target.value)} style={{ marginBottom: 10 }} />
+            {cartera.error && <Aviso>{cartera.error}</Aviso>}
+            <div className="scroll estira">
+              <TablaCartera filas={cartera.filas} onElegir={c => { setVerCartera(false); setConsulta(c.documento); buscar(c.documento) }} />
+              {!cartera.cargando && !cartera.filas.length && !cartera.error && <p className="vacio">Sin resultados.</p>}
+            </div>
           </div>
         </div>
       )}

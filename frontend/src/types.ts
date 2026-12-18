@@ -42,7 +42,7 @@ export interface Producto { id: number; codigo: string; nombre: string; factor_c
 export interface Sector { id: number; codigo: string; nombre: string; basado_en?: string | null }
 export interface Zona { id: number; codigo: string; nombre: string; region: string }
 
-export interface ClienteForm { documento: string; nombre: string; negocio: string; sector: string; zona: string; formal: boolean }
+export interface ClienteForm { documento: string; nombre: string; negocio: string; sector: string; zona: string; formal: boolean; ruc?: string | null; telefono?: string | null; direccion?: string | null }
 export interface CreditoForm { producto: string; monto: number; tea: number; plazo_meses: number; fecha_desembolso: string; factor_asesor: number | null }
 
 export type TipoSolicitud = 'admision' | 'ampliacion' | 'recuperacion'
@@ -56,8 +56,18 @@ export interface Trabajo {
 }
 
 export interface ClienteEncontrado {
+  documento?: string; ruc?: string | null; telefono?: string | null; direccion?: string | null
   nombre: string; negocio: string; formal: boolean; sector: string; zona: string
   evaluacion: (EvaluacionDatos & { verificacion_ventas: string | null; fecha: string }) | null
   calendario: Calendario | null
   propuestas: number; aprobadas: number; ultima_aprobada: string | null
 }
+
+/** Fila de la cartera de clientes de la Caja (función listar_clientes). */
+export interface ClienteCartera {
+  documento: string; ruc: string | null; nombre: string; negocio: string; formal: boolean; telefono: string | null; direccion: string | null
+  sector: string; sector_nombre: string; zona: string; zona_nombre: string; asesor: string | null; registrado: string
+  utilidad_neta: number | null; ventas: number | null; calendario: { meses_altos: number[]; meses_bajos: number[]; meses_compra: number[] } | null
+  propuestas: number; ultimo_estado: string | null
+}
+export interface PropuestaCliente { id: string; fecha: string; monto: number; plazo_meses: number; estado: string; version: number; alternativa: string; asesor: string | null; asesor_id: string }

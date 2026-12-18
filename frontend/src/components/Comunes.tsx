@@ -54,41 +54,69 @@ export function fraseCiclo(ciclo: Ciclo) {
   )
 }
 
-/** Pantalla 0b · "Así es su negocio": cápsulas por mes con la utilidad esperada (P50) y el rango hasta P90. */
-export function CapsulasCiclo({ ciclo, plan, mesInicial }: { ciclo: Ciclo; plan?: Plan | null; mesInicial: number }) {
+const corto = (v: number) => v >= 1000 ? `${(v / 1000).toFixed(1).replace('.0', '')} mil` : `${Math.round(v)}`
+
+/** Nivel de confianza de la estimación del ciclo, explicado en palabras. */
+export function Confianza({ ciclo, compacta }: { ciclo: Ciclo; compacta?: boolean }) {
+  const nivel = ciclo.confianza === 'alta' ? 3 : ciclo.confianza === 'media' ? 2 : 1
+  const propio = Math.round(ciclo.peso_cliente * 100)
+  const texto = `${propio}% sale de lo que contó el cliente y ${100 - propio}% del patrón de su rubro en la zona.`
+  return (
+    <div className={`confianza ${compacta ? 'compacta' : ''}`} title={`${texto} Sube si registras más meses de ventas reales del cliente.`}>
+      <div className="confianza-cab">
+        <span>Confianza de la estimación</span>
+        <b>{ciclo.confianza[0].toUpperCase() + ciclo.confianza.slice(1)}</b>
+        <span className="medidor" aria-hidden>{[1, 2, 3].map(i => <i key={i} className={i <= nivel ? 'on' : ''} />)}</span>
+      </div>
+      {!compacta && <small>{texto} {nivel < 3 ? 'Sube si registras ventas reales del cliente.' : ''}</small>}
+    </div>
+  )
+}
+
+/** "Así es su negocio": utilidad esperada de cada mes, su rango y la cuota del plan. */
+export function GraficoCiclo({ ciclo, plan, mesInicial }: { ciclo: Ciclo; plan?: Plan | null; mesInicial: number }) {
   const n = Math.min(plan?.plazo_meses ?? 12, 12)
   const meses = Array.from({ length: 12 }, (_, o) => ((mesInicial + o) % 12) + 1)
-  const tope = Math.max(...ciclo.meses.map(m => m.utilidad_p90), 1)
   const cuotaMes = (o: number) => {
     if (!plan?.grupos || o >= n) return null
     const i = plan.grupos.findIndex(g => g.includes(o))
     return i >= 0 ? plan.cuotas[i].cuota / plan.grupos[i].length : null
   }
+  const maxDato = Math.max(...ciclo.meses.map(m => m.utilidad_p90), 1)
+  const paso = [250, 500, 1000, 2000, 2500, 5000, 10000].find(x => maxDato / x <= 4) ?? 20000
+  const tope = Math.ceil(maxDato / paso) * paso
+  const lineas = Array.from({ length: Math.round(tope / paso) + 1 }, (_, i) => i * paso)
+  const y = (v: number) => `${Math.max(0, Math.min(v / tope, 1)) * 100}%`
   return (
-    <>
-      <div className="capsulas" style={{ gridTemplateColumns: `repeat(${meses.length}, 1fr)` }}>
-        {meses.map((m, o) => {
-          const c = ciclo.meses[m - 1]
-          const q = cuotaMes(o)
-          return (
-            <div className="capsula" key={o} title={`${MESES[m - 1]} · ${c.fase} · utilidad esperada ${soles(c.utilidad_p50)}${q ? ` · cuota ${soles(q)}` : ''}`}>
-              <div className="pista">
-                <div className={`rango fase-${c.fase}`} style={{ height: `${(c.utilidad_p90 / tope) * 100}%` }} />
-                <div className={`valor fase-${c.fase}`} style={{ height: `${Math.max(c.utilidad_p50 / tope, 0.04) * 100}%` }} />
-                {q !== null && <div className="cuota-linea" style={{ bottom: `calc(${Math.min(q / tope, 1) * 100}% - 2px)` }} />}
-              </div>
-              <span>{MESES[m - 1][0]}</span>
-            </div>
-          )
-        })}
+    <div className="graf-ciclo">
+      <div className="graf-area">
+        <div className="graf-eje">{[...lineas].reverse().map(v => <span key={v}>{v === 0 ? '0' : corto(v)}</span>)}</div>
+        <div className="graf-plot">
+          {lineas.map(v => <i key={v} className="graf-linea" style={{ bottom: y(v) }} />)}
+          <div className="graf-cols" style={{ gridTemplateColumns: `repeat(${meses.length}, 1fr)` }}>
+            {meses.map((m, o) => {
+              const c = ciclo.meses[m - 1]
+              const q = cuotaMes(o)
+              return (
+                <div className="graf-col" key={o} title={`${MESES[m - 1]} (${c.fase === 'Abastecimiento' ? 'compra mercadería' : c.fase.toLowerCase()}): le quedan ${soles(c.utilidad_p50)}; en un mes malo ${soles(c.utilidad_p10)} y en uno bueno ${soles(c.utilidad_p90)}${q ? `. Cuota del plan: ${soles(q)} por mes` : ''}`}>
+                  <i className="graf-rango" style={{ bottom: y(c.utilidad_p10), height: `calc(${y(c.utilidad_p90)} - ${y(c.utilidad_p10)})` }} />
+                  <i className={`graf-barra fase-${c.fase}`} style={{ height: y(c.utilidad_p50) }}><em>{corto(c.utilidad_p50)}</em></i>
+                  {q !== null && <i className="graf-cuota" style={{ bottom: y(q) }} />}
+                </div>
+              )
+            })}
+          </div>
+        </div>
       </div>
+      <div className="graf-meses" style={{ gridTemplateColumns: `repeat(${meses.length}, 1fr)` }}>{meses.map((m, o) => <span key={o}>{MESES[m - 1]}</span>)}</div>
       <div className="leyenda-graf">
-        <span><i className="fase-Campaña" />meses de más venta</span><span><i className="fase-Repunte" />repunte</span>
-        <span><i className="fase-Abastecimiento" />compra</span><span><i className="fase-Valle" />flojos</span>
-        <span><i style={{ background: '#ddd' }} />rango optimista (P90)</span>
-        {plan && <span><i style={{ background: 'var(--lavanda)', height: 4 }} />cuota del plan (equiv. mensual)</span>}
+        <span><i className="fase-Campaña" />vende más</span><span><i className="fase-Repunte" />repunte</span>
+        <span><i className="fase-Abastecimiento" />compra mercadería</span><span><i className="fase-Valle" />mes flojo</span><span><i className="fase-Intermedio" />normal</span>
+        <span><i className="graf-ley-rango" />de un mes malo a uno bueno</span>
+        {plan && <span><i className="graf-ley-cuota" />cuota del plan, por mes</span>}
+        <span className="tenue">· soles que le quedan al mes (utilidad neta)</span>
       </div>
-    </>
+    </div>
   )
 }
 

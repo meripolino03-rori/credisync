@@ -1,6 +1,7 @@
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useEstado } from '../estado'
-import { Accion, Aviso, CapsulasCiclo, fraseCiclo, type Color } from '../components/Comunes'
+import { Accion, Aviso, Confianza, GraficoCiclo, fraseCiclo, type Color } from '../components/Comunes'
+import { MESES } from '../lib/formato'
 import { IFlecha } from '../components/Iconos'
 import { num, pct, soles } from '../lib/formato'
 import type { Plan } from '../types'
@@ -23,6 +24,8 @@ export default function Planes() {
   const mesInicial = Number(trabajo.credito.fecha_desembolso.slice(5, 7)) % 12
   const elegir = (k: string) => setTrabajo({ ...trabajo, elegida: k, ajustada: null })
   const ir = (k: string) => { elegir(k); nav('/detalle') }
+  const mejor = r.ciclo.meses.reduce((a, m) => (m.utilidad_p50 > a.utilidad_p50 ? m : a))
+  const peor = r.ciclo.meses.reduce((a, m) => (m.utilidad_p50 < a.utilidad_p50 ? m : a))
   const impago = (p: Plan) => `${pct(p.simulacion.base?.prob_impago, 0)} / ${pct(p.simulacion.ventas_menos_30?.prob_impago, 0)}`
 
   const tarjeta = (k: string, p: Plan) => {
@@ -76,14 +79,20 @@ export default function Planes() {
         {tarjeta('fija', r.fija)}
       </div>
       <div className="panel flex estira">
-        <div className="panel-cab">
+        <div className="panel-cab" style={{ alignItems: 'flex-start' }}>
           <div>
-            <h3 style={{ marginBottom: 2 }}>Así es su negocio</h3>
-            <p className="tenue" style={{ fontSize: 12.5 }}>{fraseCiclo(r.ciclo)} Utilidad esperada en el año: <b style={{ color: 'var(--texto)' }}>{soles(r.ciclo.utilidad_anual_p50)}</b> · {r.ciclo.sector}, {r.ciclo.zona}.</p>
+            <h3 style={{ marginBottom: 2 }}>Así es su negocio: lo que le queda cada mes</h3>
+            <p className="tenue" style={{ fontSize: 12.5 }}>{fraseCiclo(r.ciclo)}</p>
+            <div className="datos-ciclo">
+              <span>Mejor mes <b>{MESES[mejor.mes - 1]} · {soles(mejor.utilidad_p50).replace(/\.\d\d$/, '')}</b></span>
+              <span>Mes más flojo <b>{MESES[peor.mes - 1]} · {soles(peor.utilidad_p50).replace(/\.\d\d$/, '')}</b></span>
+              <span>En el año <b>{soles(r.ciclo.utilidad_anual_p50).replace(/\.\d\d$/, '')}</b></span>
+              {plan && <span>Cuota más alta <b>{soles(Math.max(...plan.cuotas.map(c => c.cuota))).replace(/\.\d\d$/, '')}</b></span>}
+            </div>
           </div>
-          <span className="contador c-lavanda-clara" title={`Peso del dato propio del cliente: ${pct(r.ciclo.peso_cliente)}`}>Confianza <b>{r.ciclo.confianza}</b></span>
+          <Confianza ciclo={r.ciclo} />
         </div>
-        <CapsulasCiclo ciclo={r.ciclo} plan={plan} mesInicial={mesInicial} />
+        <GraficoCiclo ciclo={r.ciclo} plan={plan} mesInicial={mesInicial} />
       </div>
     </section>
   )

@@ -15,3 +15,4 @@ export const ICalendario = () => <svg {...base}><rect x="4" y="5.5" width="16" h
 export const IUsuario = () => <svg {...base}><circle cx="12" cy="9" r="3.5" /><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0" /></svg>
 export const ISalir = () => <svg {...base}><path d="M14 4.5h3.5A1.5 1.5 0 0 1 19 6v12a1.5 1.5 0 0 1-1.5 1.5H14M10 16l-4-4 4-4M6 12h9" /></svg>
 export const IEjemplo = () => <svg {...base}><path d="M5 19.5h14M7 16l2.5-9h5L17 16M9 12h6" /></svg>
+export const ICartera = () => <svg {...base}><circle cx="9" cy="9" r="3" /><path d="M3.5 18.5a5.5 5.5 0 0 1 11 0" /><circle cx="16.5" cy="8" r="2.4" /><path d="M15.5 13.2a4.6 4.6 0 0 1 5 4.3" /></svg>

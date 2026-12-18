@@ -79,6 +79,7 @@ En Supabase, ve al menú **SQL Editor → New query** y ejecuta estos archivos *
 3. `supabase/migrations/003_permisos.sql` → da permisos a la API sobre las tablas (sin esto sale *permission denied for table*).
 4. `supabase/seed.sql` → carga productos, rubros, zonas, series e índices estacionales.
 5. `supabase/migrations/004_flujo_asesor.sql` → búsqueda de clientes por DNI/RUC, rubros nuevos, tipo de solicitud y verificación de ventas.
+6. `supabase/migrations/005_cartera_clientes.sql` → cartera de clientes (DNI, RUC, teléfono, dirección) y 10 clientes de ejemplo. Ejecútalo después de crear tu primer usuario.
 
 Verifica en **Table Editor** que `indices_estacionales` tenga **336 filas** (7 rubros × 4 zonas × 12 meses).
 
@@ -278,6 +279,7 @@ La interfaz sigue la sección 2.4.7 del informe: tres colores con un solo signif
 
 | Pantalla del informe | Ruta en la app |
 |---|---|
+| Cartera de clientes (perfil e historial) | `/clientes` |
 | 0 · Nueva evaluación en 3 pasos (cliente, calendario, crédito) | `/nueva` |
 | 1 · Elige el plan de pagos (y "Así es su negocio") | `/planes` |
 | 2 · Por qué cada cuota es así | `/detalle` |

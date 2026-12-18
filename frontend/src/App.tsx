@@ -1,7 +1,7 @@
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useEstado } from './estado'
 import { configurado, supabase } from './lib/supabase'
-import { ICalendario, ICasa, IPlan, IRevisar, ISalir, IUsuario } from './components/Iconos'
+import { ICalendario, ICartera, ICasa, IPlan, IRevisar, ISalir, IUsuario } from './components/Iconos'
 import Login from './pages/Login'
 import Inicio from './pages/Inicio'
 import NuevaEvaluacion from './pages/NuevaEvaluacion'
@@ -11,6 +11,7 @@ import Ajustar from './pages/Ajustar'
 import SustentoPagina from './pages/Sustento'
 import Bandeja from './pages/Bandeja'
 import VerPropuesta from './pages/VerPropuesta'
+import Clientes from './pages/Clientes'
 
 const ROLES: Record<string, string> = { asesor: 'Asesor de negocios', riesgos: 'Analista de Riesgos', comite: 'Comité de créditos', admin: 'Administrador' }
 const FLUJO = [['/planes', 'Elige el plan'], ['/detalle', 'Ver detalle'], ['/ajustar', 'Ajustar'], ['/sustento', 'Sustento y envío']]
@@ -28,7 +29,8 @@ function Pasos() {
 
 export default function App() {
   const { sesion, perfil, cargando, trabajo } = useEstado()
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
   if (!configurado) {
     return (
       <div className="centro"><div className="login">
@@ -57,6 +59,7 @@ export default function App() {
         <nav className="menu no-imprimir">
           <span className="menu-sec">Asesor</span>
           <NavLink to="/" end><i><ICasa /></i>Inicio</NavLink>
+          <NavLink to="/clientes"><i><ICartera /></i>Cartera de clientes</NavLink>
           <NavLink to="/nueva"><i><ICalendario /></i>Nueva evaluación</NavLink>
           {trabajo?.respuesta
             ? <NavLink to="/planes" className={() => (FLUJO.some(([r]) => r === pathname) ? 'active' : '')}><i><IPlan /></i><span>Plan en curso<small>{trabajo.cliente.nombre}</small></span></NavLink>
@@ -71,7 +74,8 @@ export default function App() {
         <main>
           <Routes>
             <Route path="/" element={<Inicio />} />
-            <Route path="/nueva" element={<NuevaEvaluacion />} />
+            <Route path="/clientes" element={<Clientes />} />
+            <Route path="/nueva" element={<NuevaEvaluacion key={location.search} />} />
             <Route path="/planes" element={<Planes />} />
             <Route path="/detalle" element={<Detalle />} />
             <Route path="/ajustar" element={<Ajustar />} />

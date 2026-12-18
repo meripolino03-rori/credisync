@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useEstado } from '../estado'
-import { Accion, Aviso, CuotaVsUtilidad, Escenarios, Kpi, Pestanas, TablaCuotas } from '../components/Comunes'
+import { Accion, Aviso, Confianza, CuotaVsUtilidad, Escenarios, Kpi, Pestanas, TablaCuotas } from '../components/Comunes'
 import { IArchivo, ICheck } from '../components/Iconos'
 import { Informe, InformeImprimible, imprimirInforme, type DatosInforme } from '../components/Informe'
 import { ESTADOS, fecha, num, pct, soles } from '../lib/formato'
@@ -19,7 +19,7 @@ interface Propuesta {
   perfiles: { nombre: string; tienda: string | null } | null
   evaluaciones: (EvaluacionDatos & {
     tipo_solicitud?: string | null; verificacion_ventas?: string | null
-    clientes: { nombre: string; negocio: string; documento: string; formal: boolean; sectores: { nombre: string; codigo: string; basado_en?: string | null } | null; zonas: { nombre: string; codigo: string } | null } | null
+    clientes: { nombre: string; negocio: string; documento: string; formal: boolean; ruc?: string | null; telefono?: string | null; direccion?: string | null; sectores: { nombre: string; codigo: string; basado_en?: string | null } | null; zonas: { nombre: string; codigo: string } | null } | null
     calendarios_negocio: Calendario | Calendario[] | null
   }) | null
 }
@@ -108,7 +108,7 @@ export default function VerPropuesta() {
   const datos: DatosInforme = {
     expediente, version: p.version, estado: p.estado, fechaEmision: new Date().toISOString(),
     asesor: p.perfiles?.nombre || 'Asesor de negocios', tienda: p.perfiles?.tienda,
-    cliente: { nombre: cl?.nombre ?? '', documento: cl?.documento ?? '', negocio: cl?.negocio ?? '', rubro: cl?.sectores?.nombre ?? '', zona: cl?.zonas?.nombre ?? '',
+    cliente: { nombre: cl?.nombre ?? '', documento: cl?.documento ?? '', ruc: cl?.ruc, telefono: cl?.telefono, direccion: cl?.direccion, negocio: cl?.negocio ?? '', rubro: cl?.sectores?.nombre ?? '', zona: cl?.zonas?.nombre ?? '',
       formal: !!cl?.formal, tipo: ev?.tipo_solicitud, verificacion: ev?.verificacion_ventas, rubroNuevo: !!cl?.sectores?.basado_en },
     credito: { producto: p.productos?.nombre ?? '', monto: Number(p.monto), tea: Number(p.tea), plazo: p.plazo_meses, desembolso: p.fecha_desembolso, factor, alternativa: p.alternativa },
     evaluacion: ev ? { ventas_mensuales_promedio: Number(ev.ventas_mensuales_promedio), costo_ventas_pct: Number(ev.costo_ventas_pct), gastos_operativos: Number(ev.gastos_operativos), gastos_familiares: Number(ev.gastos_familiares), otras_cuotas: Number(ev.otras_cuotas) } : null,
@@ -126,7 +126,7 @@ export default function VerPropuesta() {
     if (!ev || !cl?.sectores || !cl.zonas || !p.productos) return
     const obs = [...eventos].reverse().find(e => e.estado_nuevo === 'observado')
     setTrabajo({
-      cliente: { documento: cl.documento, nombre: cl.nombre, negocio: cl.negocio, sector: cl.sectores.codigo, zona: cl.zonas.codigo, formal: cl.formal },
+      cliente: { documento: cl.documento, ruc: cl.ruc ?? '', telefono: cl.telefono ?? '', direccion: cl.direccion ?? '', nombre: cl.nombre, negocio: cl.negocio, sector: cl.sectores.codigo, zona: cl.zonas.codigo, formal: cl.formal },
       evaluacion: datos.evaluacion!,
       calendario: calendario ? { meses_altos: calendario.meses_altos ?? [], meses_bajos: calendario.meses_bajos ?? [], pct_mes_bueno: Number(calendario.pct_mes_bueno), meses_compra: calendario.meses_compra ?? [], dias_cobranza: calendario.dias_cobranza ?? 0, fechas_especiales: calendario.fechas_especiales ?? '', ventas_registradas: calendario.ventas_registradas ?? null }
         : { meses_altos: [], meses_bajos: [], pct_mes_bueno: 0.3, meses_compra: [], dias_cobranza: 0, fechas_especiales: '', ventas_registradas: null },
@@ -165,7 +165,7 @@ export default function VerPropuesta() {
           <div className="panel blanco estira scroll">
             <div className="panel-cab">
               <h3>Controles y supuestos</h3>
-              {p.ciclo && <span className="contador c-gris">Confianza <b style={{ color: 'var(--lavanda-osc)' }}>{p.ciclo.confianza}</b></span>}
+              {p.ciclo?.peso_cliente !== undefined && <Confianza ciclo={p.ciclo} compacta />}
             </div>
             {controles.map(([ok, t, d]) => (
               <div key={t} className={`control ${ok ? '' : 'atencion'}`}>

@@ -6,7 +6,7 @@ import { MESES, fecha, num, pct, periodo } from '../lib/formato'
 export interface DatosInforme {
   expediente?: string; version: number; estado: string; fechaEmision: string
   asesor: string; tienda?: string | null
-  cliente: { nombre: string; documento: string; negocio: string; rubro: string; zona: string; formal: boolean; tipo?: string | null; verificacion?: string | null; rubroNuevo?: boolean }
+  cliente: { nombre: string; documento: string; ruc?: string | null; telefono?: string | null; direccion?: string | null; negocio: string; rubro: string; zona: string; formal: boolean; tipo?: string | null; verificacion?: string | null; rubroNuevo?: boolean }
   credito: { producto: string; monto: number; tea: number; plazo: number; desembolso: string; factor: number; alternativa: string }
   evaluacion?: EvaluacionDatos | null
   ciclo?: Ciclo | null
@@ -61,13 +61,15 @@ export function Informe({ d }: { d: DatosInforme }) {
 
       <h2>{n(1)} Datos de la solicitud</h2>
       <table className="inf-kv"><tbody>
-        <tr><th>Cliente</th><td>{d.cliente.nombre}</td><th>DNI / RUC</th><td>{d.cliente.documento}</td></tr>
-        <tr><th>Negocio</th><td>{d.cliente.negocio}</td><th>Formalidad</th><td>{d.cliente.formal ? 'Formal (con RUC)' : 'Informal'}</td></tr>
+        <tr><th>Cliente</th><td>{d.cliente.nombre}</td><th>DNI</th><td>{d.cliente.documento}</td></tr>
+        <tr><th>Negocio</th><td>{d.cliente.negocio}</td><th>RUC</th><td>{d.cliente.ruc || 'No tiene'}</td></tr>
         <tr><th>Rubro</th><td>{d.cliente.rubro}{d.cliente.rubroNuevo ? ' (rubro nuevo; patrón de un rubro similar)' : ''}</td><th>Zona</th><td>{d.cliente.zona}</td></tr>
-        <tr><th>Tipo de solicitud</th><td>{TIPO[d.cliente.tipo ?? ''] ?? '—'}</td><th>Producto</th><td>{d.credito.producto}</td></tr>
-        <tr><th>Monto solicitado</th><td>{S(d.credito.monto)}</td><th>Plazo</th><td>{d.credito.plazo} meses</td></tr>
-        <tr><th>TEA</th><td>{pct(d.credito.tea, 2)}</td><th>Desembolso</th><td>{fecha(d.credito.desembolso)}</td></tr>
-        <tr><th>Modalidad</th><td>Cronograma por ciclo · opción {ALTERNATIVA[d.credito.alternativa] ?? d.credito.alternativa}</td><th>Factor Cuota/Utilidad</th><td>{num(d.credito.factor)}</td></tr>
+        <tr><th>Dirección</th><td>{d.cliente.direccion || '—'}</td><th>Teléfono</th><td>{d.cliente.telefono || '—'}</td></tr>
+        <tr><th>Tipo de solicitud</th><td>{TIPO[d.cliente.tipo ?? ''] ?? '—'}</td><th>Formalidad</th><td>{d.cliente.formal ? 'Formal' : 'Informal'}</td></tr>
+        <tr><th>Producto</th><td>{d.credito.producto}</td><th>Monto solicitado</th><td>{S(d.credito.monto)}</td></tr>
+        <tr><th>TEA</th><td>{pct(d.credito.tea, 2)}</td><th>Plazo</th><td>{d.credito.plazo} meses</td></tr>
+        <tr><th>Desembolso</th><td>{fecha(d.credito.desembolso)}</td><th>Factor Cuota/Utilidad</th><td>{num(d.credito.factor)}</td></tr>
+        <tr><th>Modalidad</th><td colSpan={3}>Cronograma por ciclo del negocio · opción {ALTERNATIVA[d.credito.alternativa] ?? d.credito.alternativa}</td></tr>
       </tbody></table>
 
       {ev && <>
@@ -97,7 +99,7 @@ export function Informe({ d }: { d: DatosInforme }) {
           </tbody>
         </table>
         <p className="inf-nota">Utilidad neta mensual en soles: P50 es el escenario esperado; P10, el pesimista; P90, el optimista. Confianza de la estimación: {d.ciclo.confianza}
-          {' '}(peso de la información propia del cliente: {pct(d.ciclo.peso_cliente, 0)}). Utilidad anual esperada: {S(d.ciclo.utilidad_anual_p50)}.</p>
+          {' '}({pct(d.ciclo.peso_cliente, 0)} proviene de la información del cliente y {pct(1 - d.ciclo.peso_cliente, 0)} del patrón del rubro en la zona). Utilidad anual esperada: {S(d.ciclo.utilidad_anual_p50)}.</p>
       </>}
 
       <h2>{n(d.ciclo ? 4 : 3)} Cronograma propuesto</h2>
