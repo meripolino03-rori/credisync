@@ -39,13 +39,25 @@ export interface RespuestaPlan {
 export interface Sustento { titulo: string; resumen: string; puntos: string[]; riesgo: string[]; reglas: string[]; recomendacion: string }
 
 export interface Producto { id: number; codigo: string; nombre: string; factor_cuota_utilidad: number; plazo_min_meses: number; plazo_max_meses: number; tea_referencial: number; monto_min: number; monto_max: number }
-export interface Sector { id: number; codigo: string; nombre: string }
+export interface Sector { id: number; codigo: string; nombre: string; basado_en?: string | null }
 export interface Zona { id: number; codigo: string; nombre: string; region: string }
 
 export interface ClienteForm { documento: string; nombre: string; negocio: string; sector: string; zona: string; formal: boolean }
 export interface CreditoForm { producto: string; monto: number; tea: number; plazo_meses: number; fecha_desembolso: string; factor_asesor: number | null }
 
+export type TipoSolicitud = 'admision' | 'ampliacion' | 'recuperacion'
+export interface SolicitudForm { tipo: TipoSolicitud; verificacion: string }
+/** Propuesta observada que el asesor corrige: la nueva será la versión siguiente. */
+export interface Padre { id: string; version: number; observacion?: string | null }
+
 export interface Trabajo {
-  cliente: ClienteForm; evaluacion: EvaluacionDatos; calendario: Calendario; credito: CreditoForm
-  evaluacion_id?: string; respuesta?: RespuestaPlan; elegida?: string; ajustada?: Plan | null
+  cliente: ClienteForm; evaluacion: EvaluacionDatos; calendario: Calendario; credito: CreditoForm; solicitud?: SolicitudForm
+  evaluacion_id?: string; respuesta?: RespuestaPlan; elegida?: string; ajustada?: Plan | null; padre?: Padre | null
+}
+
+export interface ClienteEncontrado {
+  nombre: string; negocio: string; formal: boolean; sector: string; zona: string
+  evaluacion: (EvaluacionDatos & { verificacion_ventas: string | null; fecha: string }) | null
+  calendario: Calendario | null
+  propuestas: number; aprobadas: number; ultima_aprobada: string | null
 }

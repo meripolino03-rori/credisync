@@ -3,7 +3,12 @@ import type { Calendario, Ciclo, EvaluacionDatos, Plan, RespuestaPlan, Sustento 
 const API = (import.meta.env.VITE_API_URL as string) || 'http://localhost:8000'
 
 async function post<T>(ruta: string, cuerpo: unknown): Promise<T> {
-  const r = await fetch(`${API}${ruta}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
+  let r: Response
+  try {
+    r = await fetch(`${API}${ruta}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
+  } catch {
+    throw new Error(`No se pudo conectar con el motor de CrediSync (${API}). Revisa que el backend esté encendido: en la Terminal, dentro de la carpeta backend, ejecuta "uvicorn app.main:app --reload --port 8000".`)
+  }
   if (!r.ok) {
     let detalle = `${r.status}`
     try { const j = await r.json(); detalle = typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail) } catch { /* vacío */ }

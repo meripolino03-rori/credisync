@@ -3,9 +3,10 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { useEstado } from '../estado'
 import { api } from '../lib/api'
 import { supabase } from '../lib/supabase'
-import { Accion, Aviso, Kpi, TablaCuotas } from '../components/Comunes'
+import { Accion, Aviso } from '../components/Comunes'
+import { Informe, InformeImprimible, imprimirInforme, type DatosInforme } from '../components/Informe'
 import { IArchivo } from '../components/Iconos'
-import { fecha, num, pct, soles } from '../lib/formato'
+import { pct, soles } from '../lib/formato'
 import type { Plan, Sustento as TSustento, Trabajo } from '../types'
 
 export async function guardarPropuesta(trabajo: Trabajo, plan: Plan, sustento: TSustento | null, enviar: boolean): Promise<string> {
@@ -18,8 +19,12 @@ export async function guardarPropuesta(trabajo: Trabajo, plan: Plan, sustento: T
     total_interes: plan.indicadores.total_interes, total_seguro: plan.indicadores.total_seguro, total_pagar: plan.indicadores.total_pagar,
     ratio_max_p50: plan.indicadores.ratio_max_p50, ratio_max_p10: Math.min(plan.indicadores.ratio_max_p10, 99),
     impago_simulado: plan.simulacion.base.prob_impago, impago_simulado_fija: r.fija.simulacion.base.prob_impago,
-    perdida_esperada: plan.simulacion.base.perdida_esperada, ciclo: r.ciclo, simulacion: { plan: plan.simulacion, fija: r.fija.simulacion },
-    sustento,
+    perdida_esperada: plan.simulacion.base.perdida_esperada, ciclo: r.ciclo,
+    simulacion: {
+      plan: plan.simulacion, fija: r.fija.simulacion, fija_indicadores: r.fija.indicadores, fija_cuota: r.fija.cuotas[0]?.cuota ?? null,
+      reglas: plan.reglas, plan_periodos_sobre_factor: plan.indicadores.periodos_sobre_factor,
+    },
+    sustento, version: trabajo.padre ? trabajo.padre.version + 1 : 1, propuesta_padre_id: trabajo.padre?.id ?? null,
   }).select('id').single()
   if (p.error) throw p.error
   const filas = plan.cuotas.map(c => ({
@@ -46,7 +51,7 @@ function descargarCsv(plan: Plan, nombre: string) {
 }
 
 export default function Sustento() {
-  const { trabajo, planActual, setTrabajo } = useEstado()
+  const { trabajo, planActual, setTrabajo, perfil } = useEstado()
   const nav = useNavigate()
   const plan = planActual()
   const [s, setS] = useState<TSustento | null>(null)
@@ -64,6 +69,19 @@ export default function Sustento() {
 
   if (!trabajo?.respuesta || !plan) return <Navigate to="/planes" />
   const r = trabajo.respuesta
+
+  const datos: DatosInforme = {
+    version: trabajo.padre ? trabajo.padre.version + 1 : 1, estado: 'borrador', fechaEmision: new Date().toISOString(),
+    asesor: perfil?.nombre || 'Asesor de negocios', tienda: perfil?.tienda,
+    cliente: { nombre: trabajo.cliente.nombre, documento: trabajo.cliente.documento, negocio: trabajo.cliente.negocio, rubro: r.ciclo.sector, zona: r.ciclo.zona,
+      formal: trabajo.cliente.formal, tipo: trabajo.solicitud?.tipo, verificacion: trabajo.solicitud?.verificacion },
+    credito: { producto: r.producto.nombre, monto: plan.monto, tea: plan.tea, plazo: plan.plazo_meses, desembolso: plan.fecha_desembolso, factor: r.producto.factor, alternativa: trabajo.ajustada ? 'ajustada' : plan.alternativa },
+    evaluacion: trabajo.evaluacion, ciclo: r.ciclo, cuotas: plan.cuotas,
+    plan: { ...plan.indicadores },
+    fija: { ...r.fija.indicadores, cuota: r.fija.cuotas[0]?.cuota ?? 0 },
+    simulacion: { plan: plan.simulacion, fija: r.fija.simulacion }, reglas: plan.reglas, sustento: s,
+  }
+  const nombrePdf = `Informe para comite - ${trabajo.cliente.nombre}`
 
   const guardar = async (enviar: boolean) => {
     setOcupado(true); setError(null)
@@ -90,7 +108,7 @@ export default function Sustento() {
           </div>
           <div>
             <h3>Adjuntos</h3>
-            <button className="adjunto" onClick={() => window.print()}><i className="c-lavanda"><IArchivo /></i>Resumen para comité.pdf</button>
+            <button className="adjunto" onClick={() => imprimirInforme(nombrePdf)} disabled={!s}><i className="c-lavanda"><IArchivo /></i>Informe para comité.pdf</button>
             <button className="adjunto" onClick={() => descargarCsv(plan, trabajo.cliente.nombre)}><i className="c-carbon"><IArchivo /></i>Cronograma por ciclo.csv</button>
           </div>
           <div className="estira" />
@@ -98,28 +116,10 @@ export default function Sustento() {
           <Accion color="carbon" disabled={ocupado || !plan.viable} onClick={() => guardar(true)}>{ocupado ? 'Guardando…' : 'Enviar a Riesgos'}</Accion>
         </div>
 
-        <article className="hoja scroll">
-          <header className="hoja-cab">
-            <div className="marca"><span className="logo" />CrediSync</div>
-            <div className="tenue">Sustento para el comité · {fecha(new Date().toISOString())}</div>
-          </header>
-          <h2>{s?.titulo ?? 'Preparando el sustento…'}</h2>
-          {s && <>
-            <p>{s.resumen}</p>
-            <div className="kpis">
-              <Kpi color="petroleo" titulo="Cuota/Utilidad máx." valor={num(plan.indicadores.ratio_max_p50)} nota={`límite ${num(r.producto.factor)}`} />
-              <Kpi color="lavanda" titulo="Impago simulado" valor={pct(plan.simulacion.base.prob_impago, 1)} nota={`fija: ${pct(r.fija.simulacion.base.prob_impago, 1)}`} />
-              <Kpi color="carbon" titulo="Interés total" valor={soles(plan.indicadores.total_interes).replace(/\.\d\d$/, '')} nota={`fija: ${soles(r.fija.indicadores.total_interes).replace(/\.\d\d$/, '')}`} />
-              <Kpi color="gris" titulo="TCEA" valor={pct(plan.indicadores.tcea, 2)} nota={`${plan.plazo_meses} meses`} />
-            </div>
-            <h4>Puntos clave</h4><ul>{s.puntos.map(x => <li key={x}>{x}</li>)}</ul>
-            <h4>Prueba de riesgo</h4><ul>{s.riesgo.map(x => <li key={x}>{x}</li>)}</ul>
-            <h4>Cronograma</h4><TablaCuotas cuotas={plan.cuotas} factor={r.producto.factor} />
-            <h4>Reglas de la Caja</h4><ul>{s.reglas.map(x => <li key={x}>{x}</li>)}</ul>
-            <p className="destacado" style={{ marginTop: 8 }}><b>Recomendación:</b> {s.recomendacion}</p>
-            <p className="tenue pequeno">Elaborado con CrediSync. Cifras calculadas por el motor; el asistente solo redacta. Prototipo con datos sintéticos.</p>
-          </>}
-        </article>
+        <div className="hoja-papel scroll">
+          {s ? <Informe d={datos} /> : <p className="vacio">Preparando el informe…</p>}
+        </div>
+        {s && <InformeImprimible d={datos} />}
       </div>
     </section>
   )

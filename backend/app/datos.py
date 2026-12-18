@@ -30,7 +30,13 @@ def _desde_supabase(sb) -> dict:
     productos = sb.table("productos").select("*").eq("activo", True).execute().data
     sectores = sb.table("sectores").select("*").execute().data
     zonas = sb.table("zonas").select("*").execute().data
-    idx = sb.table("indices_estacionales").select("*").execute().data
+    idx, desde = [], 0
+    while True:  # la API devuelve como máximo 1000 filas por consulta
+        lote = sb.table("indices_estacionales").select("*").order("sector_id").range(desde, desde + 999).execute().data
+        idx += lote
+        if len(lote) < 1000:
+            break
+        desde += 1000
     s_por_id = {s["id"]: s["codigo"] for s in sectores}
     z_por_id = {z["id"]: z["codigo"] for z in zonas}
     indices: dict[str, list] = {}
@@ -57,11 +63,19 @@ def producto(codigo: str) -> Producto:
     raise KeyError(f"Producto no encontrado: {codigo}")
 
 
+def _buscar(lista: str, codigo: str) -> dict | None:
+    for forzar in (False, True):  # si no está, puede ser un rubro recién creado: se recarga una vez
+        for x in catalogos(forzar)[lista]:
+            if x["codigo"] == codigo:
+                return x
+    return None
+
+
 def sector(codigo: str) -> dict:
-    for s in catalogos()["sectores"]:
-        if s["codigo"] == codigo:
-            return s
-    raise KeyError(f"Sector no encontrado: {codigo}")
+    s = _buscar("sectores", codigo)
+    if s is None:
+        raise KeyError(f"Sector no encontrado: {codigo}")
+    return s
 
 
 def zona(codigo: str) -> dict:
@@ -72,7 +86,8 @@ def zona(codigo: str) -> dict:
 
 
 def indice(sector_codigo: str, zona_codigo: str) -> dict[int, dict]:
-    lista = catalogos()["indices"].get(f"{sector_codigo}|{zona_codigo}")
+    clave = f"{sector_codigo}|{zona_codigo}"
+    lista = catalogos()["indices"].get(clave) or catalogos(forzar=True)["indices"].get(clave)
     if not lista:
         raise KeyError(f"No hay índice estacional para {sector_codigo} en {zona_codigo}")
     return {int(x["mes"]): x for x in lista}

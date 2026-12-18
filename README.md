@@ -78,6 +78,7 @@ En Supabase, ve al menú **SQL Editor → New query** y ejecuta estos archivos *
 2. `supabase/migrations/002_seguridad_rls.sql` → activa la seguridad por filas.
 3. `supabase/migrations/003_permisos.sql` → da permisos a la API sobre las tablas (sin esto sale *permission denied for table*).
 4. `supabase/seed.sql` → carga productos, rubros, zonas, series e índices estacionales.
+5. `supabase/migrations/004_flujo_asesor.sql` → búsqueda de clientes por DNI/RUC, rubros nuevos, tipo de solicitud y verificación de ventas.
 
 Verifica en **Table Editor** que `indices_estacionales` tenga **336 filas** (7 rubros × 4 zonas × 12 meses).
 
@@ -277,7 +278,7 @@ La interfaz sigue la sección 2.4.7 del informe: tres colores con un solo signif
 
 | Pantalla del informe | Ruta en la app |
 |---|---|
-| 0 · Calendario del negocio | `/nueva` |
+| 0 · Nueva evaluación en 3 pasos (cliente, calendario, crédito) | `/nueva` |
 | 1 · Elige el plan de pagos (y "Así es su negocio") | `/planes` |
 | 2 · Por qué cada cuota es así | `/detalle` |
 | 3 · Ajustar cuotas (recalcula al instante) | `/ajustar` |

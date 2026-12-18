@@ -1,20 +1,27 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useEstado } from '../estado'
 import { Accion, Aviso, CuotaVsUtilidad, Escenarios, Kpi, Pestanas, TablaCuotas } from '../components/Comunes'
-import { ICheck } from '../components/Iconos'
+import { IArchivo, ICheck } from '../components/Iconos'
+import { Informe, InformeImprimible, imprimirInforme, type DatosInforme } from '../components/Informe'
 import { ESTADOS, fecha, num, pct, soles } from '../lib/formato'
-import type { Cuota, Escenario, Sustento } from '../types'
+import type { Calendario, Ciclo, Cuota, Escenario, EvaluacionDatos, Indicadores, Regla, Sustento } from '../types'
 
 interface Propuesta {
   id: string; estado: string; alternativa: string; version: number; monto: number; tea: number; plazo_meses: number; fecha_desembolso: string
   tcea: number; total_interes: number; total_pagar: number; ratio_max_p50: number; ratio_max_p10: number
   impago_simulado: number; impago_simulado_fija: number; asesor_id: string; sustento: Sustento | null
-  simulacion: { plan: Record<string, Escenario>; fija: Record<string, Escenario> } | null
-  ciclo: { confianza: string; peso_cliente: number } | null
-  productos: { nombre: string; factor_cuota_utilidad: number } | null
-  evaluaciones: { clientes: { nombre: string; negocio: string } | null } | null
+  total_seguro: number; creado_en: string
+  simulacion: { plan: Record<string, Escenario>; fija: Record<string, Escenario>; fija_indicadores?: Indicadores; fija_cuota?: number | null; reglas?: Regla[]; plan_periodos_sobre_factor?: number } | null
+  ciclo: Ciclo | null
+  productos: { nombre: string; codigo: string; factor_cuota_utilidad: number } | null
+  perfiles: { nombre: string; tienda: string | null } | null
+  evaluaciones: (EvaluacionDatos & {
+    tipo_solicitud?: string | null; verificacion_ventas?: string | null
+    clientes: { nombre: string; negocio: string; documento: string; formal: boolean; sectores: { nombre: string; codigo: string; basado_en?: string | null } | null; zonas: { nombre: string; codigo: string } | null } | null
+    calendarios_negocio: Calendario | Calendario[] | null
+  }) | null
 }
 interface Evento { id: number; accion: string; estado_anterior: string | null; estado_nuevo: string | null; comentario: string | null; creado_en: string; perfiles: { nombre: string } | null }
 
@@ -30,17 +37,18 @@ function acciones(estado: string, rol: string, esAutor: boolean): [string, strin
 
 export default function VerPropuesta() {
   const { id } = useParams()
-  const { perfil, sesion } = useEstado()
+  const { perfil, sesion, setTrabajo } = useEstado()
+  const nav = useNavigate()
   const [p, setP] = useState<Propuesta | null>(null)
   const [cuotas, setCuotas] = useState<Cuota[]>([])
   const [eventos, setEventos] = useState<Evento[]>([])
   const [comentario, setComentario] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [vista, setVista] = useState<'escenarios' | 'grafico' | 'tabla' | 'sustento' | 'historial'>('escenarios')
+  const [vista, setVista] = useState<'escenarios' | 'grafico' | 'tabla' | 'informe' | 'historial'>('escenarios')
 
   const cargar = useCallback(async () => {
     const [a, b, c] = await Promise.all([
-      supabase.from('propuestas').select('*, productos(nombre, factor_cuota_utilidad), evaluaciones(clientes(nombre, negocio))').eq('id', id!).single(),
+      supabase.from('propuestas').select('*, productos(nombre, codigo, factor_cuota_utilidad), perfiles(nombre, tienda), evaluaciones(*, clientes(*, sectores(*), zonas(nombre, codigo)), calendarios_negocio(*))').eq('id', id!).single(),
       supabase.from('cuotas').select('*').eq('propuesta_id', id!).order('numero'),
       supabase.from('eventos_auditoria').select('*, perfiles(nombre)').eq('propuesta_id', id!).order('id'),
     ])
@@ -90,7 +98,44 @@ export default function VerPropuesta() {
     ['Riesgos', idx >= 2 ? 'hecho' : idx === 1 ? 'ahora' : 'futuro'],
     ['Comité', idx >= 4 || p.estado === 'rechazado' ? 'hecho' : idx === 3 ? 'ahora' : 'futuro'],
   ]
-  const expediente = p.id.slice(0, 4).toUpperCase()
+  const expediente = p.id.slice(0, 8).toUpperCase()
+  const ev = p.evaluaciones
+  const cl = ev?.clientes
+  const calendario = ev ? (Array.isArray(ev.calendarios_negocio) ? ev.calendarios_negocio[0] : ev.calendarios_negocio) ?? null : null
+  const evento = (estado: string) => [...eventos].reverse().find(e => e.estado_nuevo === estado)
+  const valida = evento('validado'), decide = evento('aprobado') ?? evento('rechazado')
+  const fi = p.simulacion?.fija_indicadores
+  const datos: DatosInforme = {
+    expediente, version: p.version, estado: p.estado, fechaEmision: new Date().toISOString(),
+    asesor: p.perfiles?.nombre || 'Asesor de negocios', tienda: p.perfiles?.tienda,
+    cliente: { nombre: cl?.nombre ?? '', documento: cl?.documento ?? '', negocio: cl?.negocio ?? '', rubro: cl?.sectores?.nombre ?? '', zona: cl?.zonas?.nombre ?? '',
+      formal: !!cl?.formal, tipo: ev?.tipo_solicitud, verificacion: ev?.verificacion_ventas, rubroNuevo: !!cl?.sectores?.basado_en },
+    credito: { producto: p.productos?.nombre ?? '', monto: Number(p.monto), tea: Number(p.tea), plazo: p.plazo_meses, desembolso: p.fecha_desembolso, factor, alternativa: p.alternativa },
+    evaluacion: ev ? { ventas_mensuales_promedio: Number(ev.ventas_mensuales_promedio), costo_ventas_pct: Number(ev.costo_ventas_pct), gastos_operativos: Number(ev.gastos_operativos), gastos_familiares: Number(ev.gastos_familiares), otras_cuotas: Number(ev.otras_cuotas) } : null,
+    ciclo: p.ciclo?.meses ? p.ciclo : null, cuotas: cuotas.map(c => ({ ...c, seguro: Number(c.seguro), interes: Number(c.interes), capital: Number(c.capital), cuota: Number(c.cuota), saldo_final: Number(c.saldo_final), ratio_p50: c.ratio_p50 === null ? null : Number(c.ratio_p50) })),
+    plan: { tcea: Number(p.tcea), total_interes: Number(p.total_interes), total_pagar: Number(p.total_pagar), ratio_max_p50: Number(p.ratio_max_p50), ratio_max_p10: Number(p.ratio_max_p10), periodos_sobre_factor: p.simulacion?.plan_periodos_sobre_factor },
+    fija: fi ? { ...fi, cuota: p.simulacion?.fija_cuota ?? 0 } : null,
+    simulacion: p.simulacion, sustento: p.sustento,
+    reglas: p.simulacion?.reglas ?? (p.sustento?.reglas ?? []).map(x => ({ regla: x.replace(/^[✔✘]\s*/, ''), cumple: !x.startsWith('✘'), detalle: '' })),
+    historial: eventos.map(e => ({ fecha: e.creado_en, usuario: e.perfiles?.nombre ?? '—', accion: e.accion === 'crear' ? 'Creó la propuesta' : `${ESTADOS[e.estado_anterior ?? ''] ?? e.estado_anterior} → ${ESTADOS[e.estado_nuevo ?? ''] ?? e.estado_nuevo}`, comentario: e.comentario })),
+    firmas: { asesor: p.perfiles?.nombre, riesgos: valida?.perfiles?.nombre, fechaRiesgos: valida?.creado_en, comite: decide?.perfiles?.nombre, fechaComite: decide?.creado_en },
+  }
+  const esAutor = p.asesor_id === sesion?.user.id
+  const puedeCorregir = (p.estado === 'observado' || p.estado === 'borrador') && (esAutor || rol === 'admin') && !!cl?.sectores && !!cl?.zonas && !!ev && !!p.productos
+  const corregir = () => {
+    if (!ev || !cl?.sectores || !cl.zonas || !p.productos) return
+    const obs = [...eventos].reverse().find(e => e.estado_nuevo === 'observado')
+    setTrabajo({
+      cliente: { documento: cl.documento, nombre: cl.nombre, negocio: cl.negocio, sector: cl.sectores.codigo, zona: cl.zonas.codigo, formal: cl.formal },
+      evaluacion: datos.evaluacion!,
+      calendario: calendario ? { meses_altos: calendario.meses_altos ?? [], meses_bajos: calendario.meses_bajos ?? [], pct_mes_bueno: Number(calendario.pct_mes_bueno), meses_compra: calendario.meses_compra ?? [], dias_cobranza: calendario.dias_cobranza ?? 0, fechas_especiales: calendario.fechas_especiales ?? '', ventas_registradas: calendario.ventas_registradas ?? null }
+        : { meses_altos: [], meses_bajos: [], pct_mes_bueno: 0.3, meses_compra: [], dias_cobranza: 0, fechas_especiales: '', ventas_registradas: null },
+      credito: { producto: p.productos.codigo, monto: Number(p.monto), tea: Number(p.tea), plazo_meses: p.plazo_meses, fecha_desembolso: p.fecha_desembolso, factor_asesor: null },
+      solicitud: { tipo: (ev.tipo_solicitud as 'admision') ?? 'admision', verificacion: ev.verificacion_ventas ?? '' },
+      padre: { id: p.id, version: p.version, observacion: obs?.comentario ? `${obs.perfiles?.nombre ?? 'Revisión'}: ${obs.comentario}` : null },
+    })
+    nav('/nueva')
+  }
 
   return (
     <section className="pantalla">
@@ -101,6 +146,7 @@ export default function VerPropuesta() {
             <h1>{p.evaluaciones?.clientes?.nombre} · {p.evaluaciones?.clientes?.negocio}</h1></div>
         </div>
         <div className="flujo">
+          <button className="chico" onClick={() => imprimirInforme(`Informe para comite - ${cl?.nombre ?? expediente}`)}><IArchivo />Informe PDF</button>
           {pasos.map(([t, e]) => <span key={t} className={e}>{t}</span>)}
           {['aprobado', 'rechazado', 'observado', 'borrador'].includes(p.estado) &&
             <span className={p.estado === 'aprobado' ? 'aprobado' : p.estado === 'rechazado' ? 'rechazado' : `estado ${p.estado}`}>{ESTADOS[p.estado]}</span>}
@@ -128,7 +174,16 @@ export default function VerPropuesta() {
             ))}
             <p className="tenue" style={{ fontSize: 11.5 }}>sector + calendario · desembolso {fecha(p.fecha_desembolso)}{peor ? ` · cuota más exigente: N.º ${peor.numero}` : ''}</p>
           </div>
-          {botones.length > 0 && (
+          {puedeCorregir && (
+            <div className="panel" style={{ flex: 'none' }}>
+              <p className="ayuda" style={{ margin: '0 0 8px' }}>{p.estado === 'observado' ? 'La propuesta fue observada. Corrige la evaluación, el calendario o el crédito y se guardará como una nueva versión, enlazada a esta.' : 'Puedes modificar este borrador; se guardará como una nueva versión.'}</p>
+              <div className="acciones">
+                {principal && <button className="blanco" onClick={() => cambiar(principal[0])}>{p.estado === 'observado' ? 'Reenviar sin cambios' : 'Enviar a Riesgos'}</button>}
+                <Accion color="carbon" onClick={corregir}>Corregir (versión {p.version + 1})</Accion>
+              </div>
+            </div>
+          )}
+          {botones.length > 0 && !puedeCorregir && (
             <div className="panel" style={{ flex: 'none' }}>
               <input placeholder="Comentario (obligatorio para observar o rechazar)" value={comentario} onChange={e => setComentario(e.target.value)} style={{ marginBottom: 8 }} />
               <div className="acciones">
@@ -141,7 +196,7 @@ export default function VerPropuesta() {
 
         <div className="panel flex">
           <div className="panel-cab">
-            <Pestanas valor={vista} onChange={setVista} opciones={[['escenarios', 'Escenarios'], ['grafico', 'Cuota vs. utilidad'], ['tabla', 'Cronograma'], ['sustento', 'Sustento'], ['historial', `Historial ${eventos.length}`]]} />
+            <Pestanas valor={vista} onChange={setVista} opciones={[['escenarios', 'Escenarios'], ['grafico', 'Cuota vs. utilidad'], ['tabla', 'Cronograma'], ['informe', 'Informe'], ['historial', `Historial ${eventos.length}`]]} />
           </div>
           <div className="estira scroll" style={{ display: 'flex', flexDirection: 'column' }}>
             {vista === 'escenarios' && <>
@@ -150,10 +205,7 @@ export default function VerPropuesta() {
             </>}
             {vista === 'grafico' && <CuotaVsUtilidad cuotas={cuotas} factor={factor} />}
             {vista === 'tabla' && <TablaCuotas cuotas={cuotas} factor={factor} />}
-            {vista === 'sustento' && (p.sustento ? <>
-              <p style={{ fontSize: 13 }}>{p.sustento.resumen}</p>
-              <ul className="lista-reglas" style={{ marginTop: 8 }}>{p.sustento.reglas.map(x => { const ok = !x.startsWith('✘'); return <li key={x} className={ok ? '' : 'falla'}><i>{ok ? '✓' : '!'}</i><div>{x.replace(/^[✔✘]\s*/, '')}</div></li> })}</ul>
-            </> : <p className="tenue">Sin sustento.</p>)}
+            {vista === 'informe' && <div className="hoja-papel"><Informe d={datos} /></div>}
             {vista === 'historial' && <ul className="historial">{eventos.map(e => (
               <li key={e.id}><b>{fecha(e.creado_en)}</b> · {e.perfiles?.nombre ?? '—'} · {e.accion === 'crear' ? 'creó la propuesta' : `${ESTADOS[e.estado_anterior ?? ''] ?? e.estado_anterior} → ${ESTADOS[e.estado_nuevo ?? ''] ?? e.estado_nuevo}`}
                 {e.comentario && <><br /><i>{e.comentario}</i></>}</li>))}
@@ -161,6 +213,7 @@ export default function VerPropuesta() {
           </div>
         </div>
       </div>
+      <InformeImprimible d={datos} />
     </section>
   )
 }

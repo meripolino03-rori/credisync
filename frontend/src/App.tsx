@@ -1,7 +1,7 @@
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useEstado } from './estado'
 import { configurado, supabase } from './lib/supabase'
-import { ICampana, ICasa, IHexagono, IMas, IPlan, IRevisar } from './components/Iconos'
+import { ICalendario, ICasa, IPlan, IRevisar, ISalir, IUsuario } from './components/Iconos'
 import Login from './pages/Login'
 import Inicio from './pages/Inicio'
 import NuevaEvaluacion from './pages/NuevaEvaluacion'
@@ -12,6 +12,7 @@ import SustentoPagina from './pages/Sustento'
 import Bandeja from './pages/Bandeja'
 import VerPropuesta from './pages/VerPropuesta'
 
+const ROLES: Record<string, string> = { asesor: 'Asesor de negocios', riesgos: 'Analista de Riesgos', comite: 'Comité de créditos', admin: 'Administrador' }
 const FLUJO = [['/planes', 'Elige el plan'], ['/detalle', 'Ver detalle'], ['/ajustar', 'Ajustar'], ['/sustento', 'Sustento y envío']]
 
 function Pasos() {
@@ -47,21 +48,25 @@ export default function App() {
         <Link to="/" className="marca"><span className="logo" />CrediSync <small>· planes por ciclo</small></Link>
         <div className="barra-centro"><Pasos /></div>
         <div className="barra-der">
-          <Link to="/nueva" className="circulo oscuro" title="Nueva evaluación"><IMas /></Link>
-          <Link to={esRevisor ? '/bandeja' : '/'} className="circulo lav" title={esRevisor ? 'Bandeja' : 'Mis propuestas'}><ICampana /></Link>
-          <div className="quien">
-            <span>{perfil?.nombre || sesion.user.email} · <b>{perfil?.rol ?? '…'}</b></span>
-            <button onClick={() => supabase.auth.signOut()}>Salir</button>
+          <div className="quien" title={sesion.user.email ?? ''}>
+            <i><IUsuario /></i><span>{perfil?.nombre || sesion.user.email}<small>{ROLES[perfil?.rol ?? ''] ?? '…'}</small></span>
           </div>
         </div>
       </header>
       <div className="cuerpo">
-        <nav className="lateral no-imprimir">
-          <NavLink to="/" end data-tip="Inicio"><ICasa /></NavLink>
-          {esRevisor && <NavLink to="/bandeja" data-tip={perfil?.rol === 'comite' ? 'Bandeja del comité' : 'Bandeja de Riesgos'}><IRevisar /></NavLink>}
-          <NavLink to={trabajo?.respuesta ? '/planes' : '/nueva'} data-tip="Plan en curso"
-            className={() => (FLUJO.some(([r]) => r === pathname) ? 'active' : '')}><IPlan /></NavLink>
-          <NavLink to="/nueva" data-tip="Calendario del negocio (nueva evaluación)"><IHexagono /></NavLink>
+        <nav className="menu no-imprimir">
+          <span className="menu-sec">Asesor</span>
+          <NavLink to="/" end><i><ICasa /></i>Inicio</NavLink>
+          <NavLink to="/nueva"><i><ICalendario /></i>Nueva evaluación</NavLink>
+          {trabajo?.respuesta
+            ? <NavLink to="/planes" className={() => (FLUJO.some(([r]) => r === pathname) ? 'active' : '')}><i><IPlan /></i><span>Plan en curso<small>{trabajo.cliente.nombre}</small></span></NavLink>
+            : <span className="menu-off" title="Aparece cuando generas los planes de una evaluación"><i><IPlan /></i><span>Plan en curso<small>aún no hay plan</small></span></span>}
+          {esRevisor && <>
+            <span className="menu-sec">Revisión</span>
+            <NavLink to="/bandeja"><i><IRevisar /></i>{perfil?.rol === 'comite' ? 'Bandeja del comité' : 'Bandeja de Riesgos'}</NavLink>
+          </>}
+          <span className="estira" />
+          <button className="menu-salir" onClick={() => supabase.auth.signOut()}><i><ISalir /></i>Cerrar sesión</button>
         </nav>
         <main>
           <Routes>

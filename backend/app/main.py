@@ -27,7 +27,9 @@ from .motor.capa2 import Calendario, Evaluacion  # noqa: E402
 app = FastAPI(title="CrediSync API", version="1.0.0",
               description="Motor de cronogramas por ciclo para créditos MYPE (proyecto académico, datos sintéticos).")
 origenes = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=origenes, allow_methods=["*"], allow_headers=["*"])
+# En desarrollo se acepta cualquier puerto de localhost o 127.0.0.1 (Vite a veces usa 5174, 5175…)
+app.add_middleware(CORSMiddleware, allow_origins=origenes, allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+                   allow_methods=["*"], allow_headers=["*"])
 
 
 class EvaluacionIn(BaseModel):
