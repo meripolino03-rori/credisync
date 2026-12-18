@@ -1,16 +1,16 @@
 -- =====================================================================
 -- Asignar roles (ejecutar DESPUÉS de que cada persona se registre en la app)
--- Cambia los correos por los que usaste al registrarte.
+-- Todos se registran como "asesor"; este script cambia a los demás.
 -- Roles: asesor (por defecto), riesgos, comite, admin
 -- =====================================================================
-update public.perfiles set rol = 'riesgos'
-where id = (select id from auth.users where email = 'riesgos@tucorreo.com');
+update public.perfiles p set rol = v.rol, nombre = coalesce(nullif(p.nombre, ''), v.nombre)
+  from auth.users u,
+       (values ('asesor@credisync.pe',  'asesor',  'Asesor de prueba'),
+               ('riesgos@credisync.pe', 'riesgos', 'Analista de Riesgos'),
+               ('comite@credisync.pe',  'comite',  'Comité de Créditos'),
+               ('admin@credisync.pe',   'admin',   'Administrador'))
+       as v(correo, rol, nombre)
+ where u.id = p.id and lower(u.email) = v.correo;
 
-update public.perfiles set rol = 'comite'
-where id = (select id from auth.users where email = 'comite@tucorreo.com');
-
-update public.perfiles set rol = 'admin'
-where id = (select id from auth.users where email = 'admin@tucorreo.com');
-
--- Ver cómo quedaron:
+-- Ver cómo quedaron (deben salir 4 filas, cada una con su rol):
 select u.email, p.nombre, p.rol from public.perfiles p join auth.users u on u.id = p.id order by p.rol;

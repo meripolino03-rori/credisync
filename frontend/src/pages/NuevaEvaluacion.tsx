@@ -426,7 +426,7 @@ export default function NuevaEvaluacion() {
         {paso > 1 ? <button type="button" onClick={() => setPaso(paso - 1)}><IVolver />Atrás</button> : <span />}
         {paso < 3
           ? <Accion key="siguiente" color="petroleo" onClick={() => irA(paso + 1)}>Siguiente: {PASOS[paso]}</Accion>
-          : <Accion key="enviar" type="submit" color="carbon" disabled={ocupado}>{ocupado ? 'Estimando el ciclo y calculando los planes…' : 'Generar planes de pago'}</Accion>}
+          : <Accion key="enviar" type="submit" color="carbon" disabled={ocupado}>{ocupado ? 'Calculando los planes… (la primera vez del día puede tardar hasta un minuto)' : 'Generar planes de pago'}</Accion>}
       </div>
     </form>
   )

@@ -298,3 +298,9 @@ El Niño y choque socioeconómico). Si una alternativa sigue teniendo más riesg
 la pantalla lo marca con "Riesgo si…" y no se recomienda. En el caso de la librería (S/ 12,000 a 12 meses) el plan
 recomendado queda así frente a la cuota fija: impago 0 % vs 0.9 % (base), 35 % vs 87 % (ventas −30 %), 4.7 % vs 11 %
 (campaña tarde + El Niño) y 9.7 % vs 36 % (choque), con menos interés total (S/ 1,684 vs S/ 1,925).
+
+## Publicar en internet (link para compartir)
+
+- **Motor (backend):** Render, plan gratuito, con el archivo `render.yaml` (New → Blueprint). Se duerme tras 15 minutos sin uso y tarda cerca de un minuto en despertar.
+- **Interfaz (frontend):** GitHub Pages con `.github/workflows/pages.yml`. Variables del repositorio: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable) y `VITE_API_URL` (dirección de Render). El link queda en `https://<usuario>.github.io/credisync/`.
+- La clave secreta de Supabase solo va en Render, nunca en GitHub.

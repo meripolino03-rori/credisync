@@ -7,7 +7,9 @@ async function post<T>(ruta: string, cuerpo: unknown): Promise<T> {
   try {
     r = await fetch(`${API}${ruta}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
   } catch {
-    throw new Error(`No se pudo conectar con el motor de CrediSync (${API}). Revisa que el backend esté encendido: en la Terminal, dentro de la carpeta backend, ejecuta "uvicorn app.main:app --reload --port 8000".`)
+    throw new Error(API.includes('localhost')
+      ? `No se pudo conectar con el motor de CrediSync (${API}). Revisa que el backend esté encendido: en la Terminal, dentro de la carpeta backend, ejecuta "uvicorn app.main:app --reload --port 8000".`
+      : `El motor de CrediSync no respondió. Si nadie lo usó en los últimos 15 minutos, se está despertando: espera un minuto y vuelve a intentarlo.`)
   }
   if (!r.ok) {
     let detalle = `${r.status}`

@@ -27,6 +27,10 @@ function Pasos() {
   )
 }
 
+// Despierta el motor apenas se abre la app (en Render gratis se duerme tras 15 minutos sin uso)
+const API = (import.meta.env.VITE_API_URL as string) || 'http://localhost:8000'
+fetch(`${API}/salud`).catch(() => undefined)
+
 export default function App() {
   const { sesion, perfil, cargando, trabajo } = useEstado()
   const location = useLocation()
