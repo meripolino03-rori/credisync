@@ -1,0 +1,2185 @@
+{
+ "productos": [
+  {
+   "codigo": "MYPE-MICRO",
+   "nombre": "Micro Empresa",
+   "factor_cuota_utilidad": 0.85,
+   "plazo_min_meses": 6,
+   "plazo_max_meses": 36,
+   "monto_min": 500,
+   "monto_max": 20000,
+   "tea_referencial": 0.36,
+   "seguro_mensual": 0.0008,
+   "base_dias": 360,
+   "max_meses_gracia": 0,
+   "tope_capital_cuota": 0.2,
+   "tope_capital_top3": 0.55,
+   "max_meses_valle": 3
+  },
+  {
+   "codigo": "MYPE-PEQ",
+   "nombre": "Pequeña Empresa",
+   "factor_cuota_utilidad": 0.85,
+   "plazo_min_meses": 6,
+   "plazo_max_meses": 36,
+   "monto_min": 20000,
+   "monto_max": 150000,
+   "tea_referencial": 0.28,
+   "seguro_mensual": 0.0008,
+   "base_dias": 360,
+   "max_meses_gracia": 0,
+   "tope_capital_cuota": 0.2,
+   "tope_capital_top3": 0.55,
+   "max_meses_valle": 3
+  },
+  {
+   "codigo": "INCLUSION",
+   "nombre": "Crédito de inclusión",
+   "factor_cuota_utilidad": 0.65,
+   "plazo_min_meses": 6,
+   "plazo_max_meses": 24,
+   "monto_min": 300,
+   "monto_max": 5000,
+   "tea_referencial": 0.45,
+   "seguro_mensual": 0.0008,
+   "base_dias": 360,
+   "max_meses_gracia": 0,
+   "tope_capital_cuota": 0.2,
+   "tope_capital_top3": 0.55,
+   "max_meses_valle": 3
+  }
+ ],
+ "sectores": [
+  {
+   "codigo": "UTILES",
+   "nombre": "Comercio de útiles escolares",
+   "sigma": 0.18
+  },
+  {
+   "codigo": "AGROEXP",
+   "nombre": "Agroexportación (cosecha y acopio)",
+   "sigma": 0.25
+  },
+  {
+   "codigo": "TRANSPORTE",
+   "nombre": "Transporte de pasajeros y carga",
+   "sigma": 0.15
+  },
+  {
+   "codigo": "ABARROTES",
+   "nombre": "Bodega y abarrotes",
+   "sigma": 0.1
+  },
+  {
+   "codigo": "GANADERIA",
+   "nombre": "Ganadería y lácteos",
+   "sigma": 0.2
+  },
+  {
+   "codigo": "RESTAURANTE",
+   "nombre": "Restaurante y comida",
+   "sigma": 0.14
+  },
+  {
+   "codigo": "CAPACITACION",
+   "nombre": "Centro de capacitación",
+   "sigma": 0.2
+  }
+ ],
+ "zonas": [
+  {
+   "codigo": "TRU",
+   "nombre": "Trujillo",
+   "region": "La Libertad"
+  },
+  {
+   "codigo": "LES",
+   "nombre": "La Esperanza",
+   "region": "La Libertad"
+  },
+  {
+   "codigo": "VIR",
+   "nombre": "Virú",
+   "region": "La Libertad"
+  },
+  {
+   "codigo": "HCO",
+   "nombre": "Huánuco",
+   "region": "Huánuco"
+  }
+ ],
+ "indices": {
+  "UTILES|TRU": [
+   {
+    "mes": 1,
+    "indice": 2.1397,
+    "banda_inferior": 1.8765,
+    "banda_superior": 2.4399
+   },
+   {
+    "mes": 2,
+    "indice": 2.134,
+    "banda_inferior": 1.782,
+    "banda_superior": 2.5556
+   },
+   {
+    "mes": 3,
+    "indice": 1.7079,
+    "banda_inferior": 1.6135,
+    "banda_superior": 1.8078
+   },
+   {
+    "mes": 4,
+    "indice": 0.6908,
+    "banda_inferior": 0.4842,
+    "banda_superior": 0.9856
+   },
+   {
+    "mes": 5,
+    "indice": 0.6061,
+    "banda_inferior": 0.4475,
+    "banda_superior": 0.8209
+   },
+   {
+    "mes": 6,
+    "indice": 0.5222,
+    "banda_inferior": 0.3928,
+    "banda_superior": 0.6942
+   },
+   {
+    "mes": 7,
+    "indice": 0.7413,
+    "banda_inferior": 0.5771,
+    "banda_superior": 0.9523
+   },
+   {
+    "mes": 8,
+    "indice": 0.5769,
+    "banda_inferior": 0.5225,
+    "banda_superior": 0.637
+   },
+   {
+    "mes": 9,
+    "indice": 0.5641,
+    "banda_inferior": 0.5245,
+    "banda_superior": 0.6067
+   },
+   {
+    "mes": 10,
+    "indice": 0.6736,
+    "banda_inferior": 0.6382,
+    "banda_superior": 0.7111
+   },
+   {
+    "mes": 11,
+    "indice": 0.7185,
+    "banda_inferior": 0.5937,
+    "banda_superior": 0.8694
+   },
+   {
+    "mes": 12,
+    "indice": 0.9248,
+    "banda_inferior": 0.892,
+    "banda_superior": 0.9589
+   }
+  ],
+  "UTILES|LES": [
+   {
+    "mes": 1,
+    "indice": 2.0205,
+    "banda_inferior": 1.8893,
+    "banda_superior": 2.1609
+   },
+   {
+    "mes": 2,
+    "indice": 1.9291,
+    "banda_inferior": 1.6475,
+    "banda_superior": 2.2589
+   },
+   {
+    "mes": 3,
+    "indice": 1.6025,
+    "banda_inferior": 1.4312,
+    "banda_superior": 1.7943
+   },
+   {
+    "mes": 4,
+    "indice": 0.7317,
+    "banda_inferior": 0.5289,
+    "banda_superior": 1.0122
+   },
+   {
+    "mes": 5,
+    "indice": 0.646,
+    "banda_inferior": 0.4612,
+    "banda_superior": 0.9048
+   },
+   {
+    "mes": 6,
+    "indice": 0.6486,
+    "banda_inferior": 0.48,
+    "banda_superior": 0.8764
+   },
+   {
+    "mes": 7,
+    "indice": 0.8027,
+    "banda_inferior": 0.6224,
+    "banda_superior": 1.0352
+   },
+   {
+    "mes": 8,
+    "indice": 0.5779,
+    "banda_inferior": 0.5173,
+    "banda_superior": 0.6455
+   },
+   {
+    "mes": 9,
+    "indice": 0.5952,
+    "banda_inferior": 0.5187,
+    "banda_superior": 0.6829
+   },
+   {
+    "mes": 10,
+    "indice": 0.6579,
+    "banda_inferior": 0.6217,
+    "banda_superior": 0.6961
+   },
+   {
+    "mes": 11,
+    "indice": 0.8218,
+    "banda_inferior": 0.7458,
+    "banda_superior": 0.9055
+   },
+   {
+    "mes": 12,
+    "indice": 0.9663,
+    "banda_inferior": 0.8918,
+    "banda_superior": 1.047
+   }
+  ],
+  "UTILES|VIR": [
+   {
+    "mes": 1,
+    "indice": 2.245,
+    "banda_inferior": 2.0698,
+    "banda_superior": 2.4349
+   },
+   {
+    "mes": 2,
+    "indice": 2.4024,
+    "banda_inferior": 2.2817,
+    "banda_superior": 2.5295
+   },
+   {
+    "mes": 3,
+    "indice": 1.8358,
+    "banda_inferior": 1.6106,
+    "banda_superior": 2.0925
+   },
+   {
+    "mes": 4,
+    "indice": 0.5426,
+    "banda_inferior": 0.3675,
+    "banda_superior": 0.8013
+   },
+   {
+    "mes": 5,
+    "indice": 0.4734,
+    "banda_inferior": 0.3465,
+    "banda_superior": 0.6469
+   },
+   {
+    "mes": 6,
+    "indice": 0.5248,
+    "banda_inferior": 0.3957,
+    "banda_superior": 0.696
+   },
+   {
+    "mes": 7,
+    "indice": 0.6928,
+    "banda_inferior": 0.5258,
+    "banda_superior": 0.9129
+   },
+   {
+    "mes": 8,
+    "indice": 0.458,
+    "banda_inferior": 0.434,
+    "banda_superior": 0.4834
+   },
+   {
+    "mes": 9,
+    "indice": 0.5204,
+    "banda_inferior": 0.4219,
+    "banda_superior": 0.6418
+   },
+   {
+    "mes": 10,
+    "indice": 0.6151,
+    "banda_inferior": 0.5855,
+    "banda_superior": 0.6463
+   },
+   {
+    "mes": 11,
+    "indice": 0.7408,
+    "banda_inferior": 0.717,
+    "banda_superior": 0.7654
+   },
+   {
+    "mes": 12,
+    "indice": 0.9488,
+    "banda_inferior": 0.8679,
+    "banda_superior": 1.0373
+   }
+  ],
+  "UTILES|HCO": [
+   {
+    "mes": 1,
+    "indice": 0.9396,
+    "banda_inferior": 0.901,
+    "banda_superior": 0.9798
+   },
+   {
+    "mes": 2,
+    "indice": 2.0212,
+    "banda_inferior": 1.904,
+    "banda_superior": 2.1456
+   },
+   {
+    "mes": 3,
+    "indice": 2.04,
+    "banda_inferior": 1.8753,
+    "banda_superior": 2.219
+   },
+   {
+    "mes": 4,
+    "indice": 1.6499,
+    "banda_inferior": 1.2366,
+    "banda_superior": 2.2014
+   },
+   {
+    "mes": 5,
+    "indice": 0.6979,
+    "banda_inferior": 0.5222,
+    "banda_superior": 0.9327
+   },
+   {
+    "mes": 6,
+    "indice": 0.6751,
+    "banda_inferior": 0.5008,
+    "banda_superior": 0.91
+   },
+   {
+    "mes": 7,
+    "indice": 0.6066,
+    "banda_inferior": 0.4652,
+    "banda_superior": 0.7908
+   },
+   {
+    "mes": 8,
+    "indice": 0.7397,
+    "banda_inferior": 0.649,
+    "banda_superior": 0.8431
+   },
+   {
+    "mes": 9,
+    "indice": 0.5876,
+    "banda_inferior": 0.5349,
+    "banda_superior": 0.6456
+   },
+   {
+    "mes": 10,
+    "indice": 0.5685,
+    "banda_inferior": 0.4976,
+    "banda_superior": 0.6495
+   },
+   {
+    "mes": 11,
+    "indice": 0.6708,
+    "banda_inferior": 0.6381,
+    "banda_superior": 0.7053
+   },
+   {
+    "mes": 12,
+    "indice": 0.8031,
+    "banda_inferior": 0.75,
+    "banda_superior": 0.86
+   }
+  ],
+  "AGROEXP|TRU": [
+   {
+    "mes": 1,
+    "indice": 0.7332,
+    "banda_inferior": 0.5895,
+    "banda_superior": 0.9119
+   },
+   {
+    "mes": 2,
+    "indice": 0.5976,
+    "banda_inferior": 0.5348,
+    "banda_superior": 0.6677
+   },
+   {
+    "mes": 3,
+    "indice": 0.559,
+    "banda_inferior": 0.492,
+    "banda_superior": 0.635
+   },
+   {
+    "mes": 4,
+    "indice": 0.563,
+    "banda_inferior": 0.4696,
+    "banda_superior": 0.6749
+   },
+   {
+    "mes": 5,
+    "indice": 0.8352,
+    "banda_inferior": 0.6581,
+    "banda_superior": 1.0601
+   },
+   {
+    "mes": 6,
+    "indice": 0.8726,
+    "banda_inferior": 0.6763,
+    "banda_superior": 1.1258
+   },
+   {
+    "mes": 7,
+    "indice": 1.0348,
+    "banda_inferior": 0.8161,
+    "banda_superior": 1.3121
+   },
+   {
+    "mes": 8,
+    "indice": 1.2676,
+    "banda_inferior": 1.1017,
+    "banda_superior": 1.4585
+   },
+   {
+    "mes": 9,
+    "indice": 1.3586,
+    "banda_inferior": 1.1662,
+    "banda_superior": 1.5827
+   },
+   {
+    "mes": 10,
+    "indice": 1.4964,
+    "banda_inferior": 1.3267,
+    "banda_superior": 1.6879
+   },
+   {
+    "mes": 11,
+    "indice": 1.4471,
+    "banda_inferior": 1.2582,
+    "banda_superior": 1.6643
+   },
+   {
+    "mes": 12,
+    "indice": 1.2351,
+    "banda_inferior": 1.1612,
+    "banda_superior": 1.3137
+   }
+  ],
+  "AGROEXP|LES": [
+   {
+    "mes": 1,
+    "indice": 0.6381,
+    "banda_inferior": 0.6189,
+    "banda_superior": 0.6578
+   },
+   {
+    "mes": 2,
+    "indice": 0.686,
+    "banda_inferior": 0.6627,
+    "banda_superior": 0.71
+   },
+   {
+    "mes": 3,
+    "indice": 0.6661,
+    "banda_inferior": 0.6247,
+    "banda_superior": 0.7101
+   },
+   {
+    "mes": 4,
+    "indice": 0.61,
+    "banda_inferior": 0.4485,
+    "banda_superior": 0.8295
+   },
+   {
+    "mes": 5,
+    "indice": 0.7764,
+    "banda_inferior": 0.5636,
+    "banda_superior": 1.0696
+   },
+   {
+    "mes": 6,
+    "indice": 0.8673,
+    "banda_inferior": 0.6224,
+    "banda_superior": 1.2087
+   },
+   {
+    "mes": 7,
+    "indice": 0.9956,
+    "banda_inferior": 0.7421,
+    "banda_superior": 1.3358
+   },
+   {
+    "mes": 8,
+    "indice": 1.1473,
+    "banda_inferior": 1.0672,
+    "banda_superior": 1.2335
+   },
+   {
+    "mes": 9,
+    "indice": 1.5113,
+    "banda_inferior": 1.242,
+    "banda_superior": 1.839
+   },
+   {
+    "mes": 10,
+    "indice": 1.5874,
+    "banda_inferior": 1.3391,
+    "banda_superior": 1.8817
+   },
+   {
+    "mes": 11,
+    "indice": 1.4361,
+    "banda_inferior": 1.3398,
+    "banda_superior": 1.5393
+   },
+   {
+    "mes": 12,
+    "indice": 1.0784,
+    "banda_inferior": 0.9371,
+    "banda_superior": 1.2411
+   }
+  ],
+  "AGROEXP|VIR": [
+   {
+    "mes": 1,
+    "indice": 0.6251,
+    "banda_inferior": 0.5341,
+    "banda_superior": 0.7316
+   },
+   {
+    "mes": 2,
+    "indice": 0.5407,
+    "banda_inferior": 0.5185,
+    "banda_superior": 0.5638
+   },
+   {
+    "mes": 3,
+    "indice": 0.6133,
+    "banda_inferior": 0.5203,
+    "banda_superior": 0.723
+   },
+   {
+    "mes": 4,
+    "indice": 0.659,
+    "banda_inferior": 0.4946,
+    "banda_superior": 0.8779
+   },
+   {
+    "mes": 5,
+    "indice": 0.7524,
+    "banda_inferior": 0.5032,
+    "banda_superior": 1.1251
+   },
+   {
+    "mes": 6,
+    "indice": 0.9488,
+    "banda_inferior": 0.6635,
+    "banda_superior": 1.3569
+   },
+   {
+    "mes": 7,
+    "indice": 0.9512,
+    "banda_inferior": 0.7342,
+    "banda_superior": 1.2322
+   },
+   {
+    "mes": 8,
+    "indice": 1.3812,
+    "banda_inferior": 1.1862,
+    "banda_superior": 1.6083
+   },
+   {
+    "mes": 9,
+    "indice": 1.3827,
+    "banda_inferior": 1.134,
+    "banda_superior": 1.6859
+   },
+   {
+    "mes": 10,
+    "indice": 1.5856,
+    "banda_inferior": 1.4402,
+    "banda_superior": 1.7456
+   },
+   {
+    "mes": 11,
+    "indice": 1.5065,
+    "banda_inferior": 1.2693,
+    "banda_superior": 1.7881
+   },
+   {
+    "mes": 12,
+    "indice": 1.0535,
+    "banda_inferior": 0.9525,
+    "banda_superior": 1.1652
+   }
+  ],
+  "AGROEXP|HCO": [
+   {
+    "mes": 1,
+    "indice": 1.1358,
+    "banda_inferior": 1.0448,
+    "banda_superior": 1.2347
+   },
+   {
+    "mes": 2,
+    "indice": 0.6549,
+    "banda_inferior": 0.5395,
+    "banda_superior": 0.795
+   },
+   {
+    "mes": 3,
+    "indice": 0.6056,
+    "banda_inferior": 0.5752,
+    "banda_superior": 0.6375
+   },
+   {
+    "mes": 4,
+    "indice": 0.6548,
+    "banda_inferior": 0.4317,
+    "banda_superior": 0.9932
+   },
+   {
+    "mes": 5,
+    "indice": 0.7712,
+    "banda_inferior": 0.5406,
+    "banda_superior": 1.1002
+   },
+   {
+    "mes": 6,
+    "indice": 0.8162,
+    "banda_inferior": 0.6267,
+    "banda_superior": 1.0631
+   },
+   {
+    "mes": 7,
+    "indice": 0.7604,
+    "banda_inferior": 0.5627,
+    "banda_superior": 1.0275
+   },
+   {
+    "mes": 8,
+    "indice": 0.9952,
+    "banda_inferior": 0.8125,
+    "banda_superior": 1.2188
+   },
+   {
+    "mes": 9,
+    "indice": 1.2614,
+    "banda_inferior": 1.1,
+    "banda_superior": 1.4464
+   },
+   {
+    "mes": 10,
+    "indice": 1.4113,
+    "banda_inferior": 1.3271,
+    "banda_superior": 1.5008
+   },
+   {
+    "mes": 11,
+    "indice": 1.5518,
+    "banda_inferior": 1.304,
+    "banda_superior": 1.8467
+   },
+   {
+    "mes": 12,
+    "indice": 1.3815,
+    "banda_inferior": 1.2973,
+    "banda_superior": 1.4711
+   }
+  ],
+  "TRANSPORTE|TRU": [
+   {
+    "mes": 1,
+    "indice": 1.1657,
+    "banda_inferior": 1.0694,
+    "banda_superior": 1.2707
+   },
+   {
+    "mes": 2,
+    "indice": 1.099,
+    "banda_inferior": 0.9814,
+    "banda_superior": 1.2308
+   },
+   {
+    "mes": 3,
+    "indice": 0.9148,
+    "banda_inferior": 0.7833,
+    "banda_superior": 1.0684
+   },
+   {
+    "mes": 4,
+    "indice": 0.9488,
+    "banda_inferior": 0.7163,
+    "banda_superior": 1.2568
+   },
+   {
+    "mes": 5,
+    "indice": 0.8412,
+    "banda_inferior": 0.6785,
+    "banda_superior": 1.043
+   },
+   {
+    "mes": 6,
+    "indice": 0.8341,
+    "banda_inferior": 0.6508,
+    "banda_superior": 1.0691
+   },
+   {
+    "mes": 7,
+    "indice": 1.1765,
+    "banda_inferior": 0.8982,
+    "banda_superior": 1.5409
+   },
+   {
+    "mes": 8,
+    "indice": 1.0068,
+    "banda_inferior": 0.8827,
+    "banda_superior": 1.1485
+   },
+   {
+    "mes": 9,
+    "indice": 0.8774,
+    "banda_inferior": 0.8319,
+    "banda_superior": 0.9255
+   },
+   {
+    "mes": 10,
+    "indice": 0.8462,
+    "banda_inferior": 0.8043,
+    "banda_superior": 0.8903
+   },
+   {
+    "mes": 11,
+    "indice": 1.0,
+    "banda_inferior": 0.9549,
+    "banda_superior": 1.0473
+   },
+   {
+    "mes": 12,
+    "indice": 1.2894,
+    "banda_inferior": 1.1303,
+    "banda_superior": 1.4708
+   }
+  ],
+  "TRANSPORTE|LES": [
+   {
+    "mes": 1,
+    "indice": 1.1997,
+    "banda_inferior": 1.0667,
+    "banda_superior": 1.3492
+   },
+   {
+    "mes": 2,
+    "indice": 1.0552,
+    "banda_inferior": 0.9698,
+    "banda_superior": 1.1481
+   },
+   {
+    "mes": 3,
+    "indice": 0.9242,
+    "banda_inferior": 0.8124,
+    "banda_superior": 1.0515
+   },
+   {
+    "mes": 4,
+    "indice": 0.9936,
+    "banda_inferior": 0.7123,
+    "banda_superior": 1.3859
+   },
+   {
+    "mes": 5,
+    "indice": 0.8451,
+    "banda_inferior": 0.6892,
+    "banda_superior": 1.0363
+   },
+   {
+    "mes": 6,
+    "indice": 0.8383,
+    "banda_inferior": 0.6451,
+    "banda_superior": 1.0893
+   },
+   {
+    "mes": 7,
+    "indice": 1.1339,
+    "banda_inferior": 0.9424,
+    "banda_superior": 1.3643
+   },
+   {
+    "mes": 8,
+    "indice": 0.9911,
+    "banda_inferior": 0.9247,
+    "banda_superior": 1.0622
+   },
+   {
+    "mes": 9,
+    "indice": 0.8535,
+    "banda_inferior": 0.7868,
+    "banda_superior": 0.9257
+   },
+   {
+    "mes": 10,
+    "indice": 0.8922,
+    "banda_inferior": 0.8692,
+    "banda_superior": 0.9159
+   },
+   {
+    "mes": 11,
+    "indice": 0.9692,
+    "banda_inferior": 0.9342,
+    "banda_superior": 1.0054
+   },
+   {
+    "mes": 12,
+    "indice": 1.3041,
+    "banda_inferior": 1.2087,
+    "banda_superior": 1.407
+   }
+  ],
+  "TRANSPORTE|VIR": [
+   {
+    "mes": 1,
+    "indice": 1.2074,
+    "banda_inferior": 1.0905,
+    "banda_superior": 1.3367
+   },
+   {
+    "mes": 2,
+    "indice": 1.0736,
+    "banda_inferior": 0.974,
+    "banda_superior": 1.1834
+   },
+   {
+    "mes": 3,
+    "indice": 0.8438,
+    "banda_inferior": 0.791,
+    "banda_superior": 0.9001
+   },
+   {
+    "mes": 4,
+    "indice": 0.9897,
+    "banda_inferior": 0.7159,
+    "banda_superior": 1.3683
+   },
+   {
+    "mes": 5,
+    "indice": 0.8176,
+    "banda_inferior": 0.6326,
+    "banda_superior": 1.0568
+   },
+   {
+    "mes": 6,
+    "indice": 0.8432,
+    "banda_inferior": 0.6539,
+    "banda_superior": 1.0873
+   },
+   {
+    "mes": 7,
+    "indice": 1.1879,
+    "banda_inferior": 0.8458,
+    "banda_superior": 1.6684
+   },
+   {
+    "mes": 8,
+    "indice": 0.9869,
+    "banda_inferior": 0.9503,
+    "banda_superior": 1.025
+   },
+   {
+    "mes": 9,
+    "indice": 0.7715,
+    "banda_inferior": 0.6936,
+    "banda_superior": 0.8582
+   },
+   {
+    "mes": 10,
+    "indice": 0.9342,
+    "banda_inferior": 0.8231,
+    "banda_superior": 1.0601
+   },
+   {
+    "mes": 11,
+    "indice": 1.0142,
+    "banda_inferior": 0.8922,
+    "banda_superior": 1.153
+   },
+   {
+    "mes": 12,
+    "indice": 1.3299,
+    "banda_inferior": 1.2554,
+    "banda_superior": 1.4088
+   }
+  ],
+  "TRANSPORTE|HCO": [
+   {
+    "mes": 1,
+    "indice": 1.2515,
+    "banda_inferior": 1.1876,
+    "banda_superior": 1.3189
+   },
+   {
+    "mes": 2,
+    "indice": 1.105,
+    "banda_inferior": 0.9782,
+    "banda_superior": 1.2482
+   },
+   {
+    "mes": 3,
+    "indice": 1.094,
+    "banda_inferior": 1.0423,
+    "banda_superior": 1.1483
+   },
+   {
+    "mes": 4,
+    "indice": 0.8426,
+    "banda_inferior": 0.6004,
+    "banda_superior": 1.1826
+   },
+   {
+    "mes": 5,
+    "indice": 0.9806,
+    "banda_inferior": 0.7215,
+    "banda_superior": 1.3328
+   },
+   {
+    "mes": 6,
+    "indice": 0.8721,
+    "banda_inferior": 0.6803,
+    "banda_superior": 1.1181
+   },
+   {
+    "mes": 7,
+    "indice": 0.8782,
+    "banda_inferior": 0.6591,
+    "banda_superior": 1.1701
+   },
+   {
+    "mes": 8,
+    "indice": 1.1736,
+    "banda_inferior": 1.1291,
+    "banda_superior": 1.22
+   },
+   {
+    "mes": 9,
+    "indice": 1.0296,
+    "banda_inferior": 0.916,
+    "banda_superior": 1.1572
+   },
+   {
+    "mes": 10,
+    "indice": 0.8911,
+    "banda_inferior": 0.8579,
+    "banda_superior": 0.9256
+   },
+   {
+    "mes": 11,
+    "indice": 0.8936,
+    "banda_inferior": 0.8621,
+    "banda_superior": 0.9263
+   },
+   {
+    "mes": 12,
+    "indice": 0.988,
+    "banda_inferior": 0.8495,
+    "banda_superior": 1.149
+   }
+  ],
+  "ABARROTES|TRU": [
+   {
+    "mes": 1,
+    "indice": 1.0276,
+    "banda_inferior": 0.9819,
+    "banda_superior": 1.0755
+   },
+   {
+    "mes": 2,
+    "indice": 0.95,
+    "banda_inferior": 0.913,
+    "banda_superior": 0.9886
+   },
+   {
+    "mes": 3,
+    "indice": 0.9794,
+    "banda_inferior": 0.8892,
+    "banda_superior": 1.0788
+   },
+   {
+    "mes": 4,
+    "indice": 0.9291,
+    "banda_inferior": 0.7445,
+    "banda_superior": 1.1594
+   },
+   {
+    "mes": 5,
+    "indice": 1.0046,
+    "banda_inferior": 0.7901,
+    "banda_superior": 1.2773
+   },
+   {
+    "mes": 6,
+    "indice": 0.9771,
+    "banda_inferior": 0.7447,
+    "banda_superior": 1.282
+   },
+   {
+    "mes": 7,
+    "indice": 1.0034,
+    "banda_inferior": 0.7936,
+    "banda_superior": 1.2686
+   },
+   {
+    "mes": 8,
+    "indice": 0.9377,
+    "banda_inferior": 0.907,
+    "banda_superior": 0.9694
+   },
+   {
+    "mes": 9,
+    "indice": 0.9338,
+    "banda_inferior": 0.9245,
+    "banda_superior": 0.9433
+   },
+   {
+    "mes": 10,
+    "indice": 0.9856,
+    "banda_inferior": 0.9342,
+    "banda_superior": 1.0399
+   },
+   {
+    "mes": 11,
+    "indice": 1.015,
+    "banda_inferior": 0.9544,
+    "banda_superior": 1.0794
+   },
+   {
+    "mes": 12,
+    "indice": 1.2567,
+    "banda_inferior": 1.2142,
+    "banda_superior": 1.3007
+   }
+  ],
+  "ABARROTES|LES": [
+   {
+    "mes": 1,
+    "indice": 1.0059,
+    "banda_inferior": 0.9498,
+    "banda_superior": 1.0654
+   },
+   {
+    "mes": 2,
+    "indice": 0.9777,
+    "banda_inferior": 0.933,
+    "banda_superior": 1.0244
+   },
+   {
+    "mes": 3,
+    "indice": 0.9659,
+    "banda_inferior": 0.8629,
+    "banda_superior": 1.0811
+   },
+   {
+    "mes": 4,
+    "indice": 0.9374,
+    "banda_inferior": 0.7131,
+    "banda_superior": 1.2323
+   },
+   {
+    "mes": 5,
+    "indice": 0.9675,
+    "banda_inferior": 0.7686,
+    "banda_superior": 1.2178
+   },
+   {
+    "mes": 6,
+    "indice": 0.9558,
+    "banda_inferior": 0.7135,
+    "banda_superior": 1.2804
+   },
+   {
+    "mes": 7,
+    "indice": 1.0515,
+    "banda_inferior": 0.7949,
+    "banda_superior": 1.391
+   },
+   {
+    "mes": 8,
+    "indice": 0.9401,
+    "banda_inferior": 0.9213,
+    "banda_superior": 0.9593
+   },
+   {
+    "mes": 9,
+    "indice": 0.969,
+    "banda_inferior": 0.9379,
+    "banda_superior": 1.0011
+   },
+   {
+    "mes": 10,
+    "indice": 1.0192,
+    "banda_inferior": 0.9824,
+    "banda_superior": 1.0575
+   },
+   {
+    "mes": 11,
+    "indice": 0.9979,
+    "banda_inferior": 0.9655,
+    "banda_superior": 1.0315
+   },
+   {
+    "mes": 12,
+    "indice": 1.212,
+    "banda_inferior": 1.1677,
+    "banda_superior": 1.2579
+   }
+  ],
+  "ABARROTES|VIR": [
+   {
+    "mes": 1,
+    "indice": 0.9825,
+    "banda_inferior": 0.9226,
+    "banda_superior": 1.0463
+   },
+   {
+    "mes": 2,
+    "indice": 0.9146,
+    "banda_inferior": 0.8812,
+    "banda_superior": 0.9492
+   },
+   {
+    "mes": 3,
+    "indice": 1.0276,
+    "banda_inferior": 0.9366,
+    "banda_superior": 1.1274
+   },
+   {
+    "mes": 4,
+    "indice": 0.9124,
+    "banda_inferior": 0.6785,
+    "banda_superior": 1.2269
+   },
+   {
+    "mes": 5,
+    "indice": 0.998,
+    "banda_inferior": 0.7902,
+    "banda_superior": 1.2605
+   },
+   {
+    "mes": 6,
+    "indice": 0.9308,
+    "banda_inferior": 0.7031,
+    "banda_superior": 1.2322
+   },
+   {
+    "mes": 7,
+    "indice": 1.0354,
+    "banda_inferior": 0.7897,
+    "banda_superior": 1.3576
+   },
+   {
+    "mes": 8,
+    "indice": 0.9493,
+    "banda_inferior": 0.9041,
+    "banda_superior": 0.9968
+   },
+   {
+    "mes": 9,
+    "indice": 0.9517,
+    "banda_inferior": 0.8876,
+    "banda_superior": 1.0204
+   },
+   {
+    "mes": 10,
+    "indice": 0.9973,
+    "banda_inferior": 0.9564,
+    "banda_superior": 1.04
+   },
+   {
+    "mes": 11,
+    "indice": 1.0302,
+    "banda_inferior": 0.9892,
+    "banda_superior": 1.0727
+   },
+   {
+    "mes": 12,
+    "indice": 1.2702,
+    "banda_inferior": 1.174,
+    "banda_superior": 1.3744
+   }
+  ],
+  "ABARROTES|HCO": [
+   {
+    "mes": 1,
+    "indice": 1.2242,
+    "banda_inferior": 1.1794,
+    "banda_superior": 1.2708
+   },
+   {
+    "mes": 2,
+    "indice": 0.9909,
+    "banda_inferior": 0.9266,
+    "banda_superior": 1.0597
+   },
+   {
+    "mes": 3,
+    "indice": 0.9594,
+    "banda_inferior": 0.8247,
+    "banda_superior": 1.1161
+   },
+   {
+    "mes": 4,
+    "indice": 0.9942,
+    "banda_inferior": 0.7304,
+    "banda_superior": 1.3533
+   },
+   {
+    "mes": 5,
+    "indice": 0.9457,
+    "banda_inferior": 0.6865,
+    "banda_superior": 1.3028
+   },
+   {
+    "mes": 6,
+    "indice": 0.998,
+    "banda_inferior": 0.74,
+    "banda_superior": 1.3459
+   },
+   {
+    "mes": 7,
+    "indice": 0.9436,
+    "banda_inferior": 0.6942,
+    "banda_superior": 1.2824
+   },
+   {
+    "mes": 8,
+    "indice": 1.0873,
+    "banda_inferior": 0.9975,
+    "banda_superior": 1.1851
+   },
+   {
+    "mes": 9,
+    "indice": 0.9537,
+    "banda_inferior": 0.9177,
+    "banda_superior": 0.991
+   },
+   {
+    "mes": 10,
+    "indice": 0.9584,
+    "banda_inferior": 0.9162,
+    "banda_superior": 1.0025
+   },
+   {
+    "mes": 11,
+    "indice": 0.9703,
+    "banda_inferior": 0.9514,
+    "banda_superior": 0.9897
+   },
+   {
+    "mes": 12,
+    "indice": 0.9742,
+    "banda_inferior": 0.9232,
+    "banda_superior": 1.0281
+   }
+  ],
+  "GANADERIA|TRU": [
+   {
+    "mes": 1,
+    "indice": 0.7561,
+    "banda_inferior": 0.7287,
+    "banda_superior": 0.7846
+   },
+   {
+    "mes": 2,
+    "indice": 0.7475,
+    "banda_inferior": 0.6331,
+    "banda_superior": 0.8826
+   },
+   {
+    "mes": 3,
+    "indice": 0.918,
+    "banda_inferior": 0.7406,
+    "banda_superior": 1.1378
+   },
+   {
+    "mes": 4,
+    "indice": 0.9723,
+    "banda_inferior": 0.7425,
+    "banda_superior": 1.2733
+   },
+   {
+    "mes": 5,
+    "indice": 1.1474,
+    "banda_inferior": 0.8745,
+    "banda_superior": 1.5054
+   },
+   {
+    "mes": 6,
+    "indice": 1.2215,
+    "banda_inferior": 0.8045,
+    "banda_superior": 1.8546
+   },
+   {
+    "mes": 7,
+    "indice": 1.3821,
+    "banda_inferior": 1.0101,
+    "banda_superior": 1.891
+   },
+   {
+    "mes": 8,
+    "indice": 1.0783,
+    "banda_inferior": 0.9266,
+    "banda_superior": 1.2548
+   },
+   {
+    "mes": 9,
+    "indice": 1.0261,
+    "banda_inferior": 0.9161,
+    "banda_superior": 1.1493
+   },
+   {
+    "mes": 10,
+    "indice": 0.8992,
+    "banda_inferior": 0.7667,
+    "banda_superior": 1.0546
+   },
+   {
+    "mes": 11,
+    "indice": 0.9291,
+    "banda_inferior": 0.8807,
+    "banda_superior": 0.9801
+   },
+   {
+    "mes": 12,
+    "indice": 0.9224,
+    "banda_inferior": 0.8777,
+    "banda_superior": 0.9694
+   }
+  ],
+  "GANADERIA|LES": [
+   {
+    "mes": 1,
+    "indice": 0.8376,
+    "banda_inferior": 0.7693,
+    "banda_superior": 0.9118
+   },
+   {
+    "mes": 2,
+    "indice": 0.8741,
+    "banda_inferior": 0.8253,
+    "banda_superior": 0.9258
+   },
+   {
+    "mes": 3,
+    "indice": 0.9019,
+    "banda_inferior": 0.8479,
+    "banda_superior": 0.9593
+   },
+   {
+    "mes": 4,
+    "indice": 0.9362,
+    "banda_inferior": 0.7187,
+    "banda_superior": 1.2196
+   },
+   {
+    "mes": 5,
+    "indice": 1.0406,
+    "banda_inferior": 0.8014,
+    "banda_superior": 1.3512
+   },
+   {
+    "mes": 6,
+    "indice": 1.1288,
+    "banda_inferior": 0.9159,
+    "banda_superior": 1.3912
+   },
+   {
+    "mes": 7,
+    "indice": 1.2714,
+    "banda_inferior": 0.933,
+    "banda_superior": 1.7327
+   },
+   {
+    "mes": 8,
+    "indice": 1.1724,
+    "banda_inferior": 1.0937,
+    "banda_superior": 1.2568
+   },
+   {
+    "mes": 9,
+    "indice": 0.9947,
+    "banda_inferior": 0.9176,
+    "banda_superior": 1.0783
+   },
+   {
+    "mes": 10,
+    "indice": 0.9014,
+    "banda_inferior": 0.8243,
+    "banda_superior": 0.9858
+   },
+   {
+    "mes": 11,
+    "indice": 0.9077,
+    "banda_inferior": 0.8841,
+    "banda_superior": 0.9319
+   },
+   {
+    "mes": 12,
+    "indice": 1.0331,
+    "banda_inferior": 0.9597,
+    "banda_superior": 1.1122
+   }
+  ],
+  "GANADERIA|VIR": [
+   {
+    "mes": 1,
+    "indice": 0.7808,
+    "banda_inferior": 0.6803,
+    "banda_superior": 0.8962
+   },
+   {
+    "mes": 2,
+    "indice": 0.7751,
+    "banda_inferior": 0.736,
+    "banda_superior": 0.8163
+   },
+   {
+    "mes": 3,
+    "indice": 0.9314,
+    "banda_inferior": 0.7591,
+    "banda_superior": 1.1427
+   },
+   {
+    "mes": 4,
+    "indice": 1.006,
+    "banda_inferior": 0.7946,
+    "banda_superior": 1.2735
+   },
+   {
+    "mes": 5,
+    "indice": 1.0464,
+    "banda_inferior": 0.772,
+    "banda_superior": 1.4183
+   },
+   {
+    "mes": 6,
+    "indice": 1.2345,
+    "banda_inferior": 0.8663,
+    "banda_superior": 1.7592
+   },
+   {
+    "mes": 7,
+    "indice": 1.3336,
+    "banda_inferior": 0.9153,
+    "banda_superior": 1.9433
+   },
+   {
+    "mes": 8,
+    "indice": 1.0815,
+    "banda_inferior": 0.9881,
+    "banda_superior": 1.1838
+   },
+   {
+    "mes": 9,
+    "indice": 1.0494,
+    "banda_inferior": 1.0106,
+    "banda_superior": 1.0897
+   },
+   {
+    "mes": 10,
+    "indice": 0.8827,
+    "banda_inferior": 0.805,
+    "banda_superior": 0.9679
+   },
+   {
+    "mes": 11,
+    "indice": 0.8379,
+    "banda_inferior": 0.7539,
+    "banda_superior": 0.9311
+   },
+   {
+    "mes": 12,
+    "indice": 1.0407,
+    "banda_inferior": 0.9101,
+    "banda_superior": 1.1901
+   }
+  ],
+  "GANADERIA|HCO": [
+   {
+    "mes": 1,
+    "indice": 1.0428,
+    "banda_inferior": 0.9003,
+    "banda_superior": 1.2077
+   },
+   {
+    "mes": 2,
+    "indice": 0.8154,
+    "banda_inferior": 0.766,
+    "banda_superior": 0.8679
+   },
+   {
+    "mes": 3,
+    "indice": 0.8185,
+    "banda_inferior": 0.7479,
+    "banda_superior": 0.8956
+   },
+   {
+    "mes": 4,
+    "indice": 0.8597,
+    "banda_inferior": 0.6316,
+    "banda_superior": 1.17
+   },
+   {
+    "mes": 5,
+    "indice": 1.0232,
+    "banda_inferior": 0.7894,
+    "banda_superior": 1.3262
+   },
+   {
+    "mes": 6,
+    "indice": 1.0238,
+    "banda_inferior": 0.7284,
+    "banda_superior": 1.4391
+   },
+   {
+    "mes": 7,
+    "indice": 1.2321,
+    "banda_inferior": 0.8447,
+    "banda_superior": 1.797
+   },
+   {
+    "mes": 8,
+    "indice": 1.2349,
+    "banda_inferior": 1.2024,
+    "banda_superior": 1.2682
+   },
+   {
+    "mes": 9,
+    "indice": 1.1316,
+    "banda_inferior": 1.0199,
+    "banda_superior": 1.2555
+   },
+   {
+    "mes": 10,
+    "indice": 1.0246,
+    "banda_inferior": 0.9565,
+    "banda_superior": 1.0976
+   },
+   {
+    "mes": 11,
+    "indice": 0.868,
+    "banda_inferior": 0.7739,
+    "banda_superior": 0.9735
+   },
+   {
+    "mes": 12,
+    "indice": 0.9256,
+    "banda_inferior": 0.825,
+    "banda_superior": 1.0384
+   }
+  ],
+  "RESTAURANTE|TRU": [
+   {
+    "mes": 1,
+    "indice": 1.0415,
+    "banda_inferior": 0.9875,
+    "banda_superior": 1.0985
+   },
+   {
+    "mes": 2,
+    "indice": 1.0228,
+    "banda_inferior": 0.9332,
+    "banda_superior": 1.121
+   },
+   {
+    "mes": 3,
+    "indice": 0.9061,
+    "banda_inferior": 0.7968,
+    "banda_superior": 1.0305
+   },
+   {
+    "mes": 4,
+    "indice": 0.8965,
+    "banda_inferior": 0.6977,
+    "banda_superior": 1.152
+   },
+   {
+    "mes": 5,
+    "indice": 0.9972,
+    "banda_inferior": 0.7374,
+    "banda_superior": 1.3486
+   },
+   {
+    "mes": 6,
+    "indice": 0.9132,
+    "banda_inferior": 0.71,
+    "banda_superior": 1.1744
+   },
+   {
+    "mes": 7,
+    "indice": 1.1123,
+    "banda_inferior": 0.8654,
+    "banda_superior": 1.4297
+   },
+   {
+    "mes": 8,
+    "indice": 1.0105,
+    "banda_inferior": 0.9448,
+    "banda_superior": 1.0808
+   },
+   {
+    "mes": 9,
+    "indice": 0.9564,
+    "banda_inferior": 0.9133,
+    "banda_superior": 1.0016
+   },
+   {
+    "mes": 10,
+    "indice": 0.9486,
+    "banda_inferior": 0.8501,
+    "banda_superior": 1.0585
+   },
+   {
+    "mes": 11,
+    "indice": 1.0249,
+    "banda_inferior": 0.9286,
+    "banda_superior": 1.1311
+   },
+   {
+    "mes": 12,
+    "indice": 1.17,
+    "banda_inferior": 1.0599,
+    "banda_superior": 1.2915
+   }
+  ],
+  "RESTAURANTE|LES": [
+   {
+    "mes": 1,
+    "indice": 1.1332,
+    "banda_inferior": 1.0858,
+    "banda_superior": 1.1828
+   },
+   {
+    "mes": 2,
+    "indice": 0.9848,
+    "banda_inferior": 0.895,
+    "banda_superior": 1.0836
+   },
+   {
+    "mes": 3,
+    "indice": 0.8817,
+    "banda_inferior": 0.7965,
+    "banda_superior": 0.9761
+   },
+   {
+    "mes": 4,
+    "indice": 0.9336,
+    "banda_inferior": 0.7157,
+    "banda_superior": 1.2179
+   },
+   {
+    "mes": 5,
+    "indice": 0.9643,
+    "banda_inferior": 0.7271,
+    "banda_superior": 1.2789
+   },
+   {
+    "mes": 6,
+    "indice": 0.9226,
+    "banda_inferior": 0.6986,
+    "banda_superior": 1.2185
+   },
+   {
+    "mes": 7,
+    "indice": 1.1629,
+    "banda_inferior": 0.8816,
+    "banda_superior": 1.534
+   },
+   {
+    "mes": 8,
+    "indice": 1.0163,
+    "banda_inferior": 0.9604,
+    "banda_superior": 1.0755
+   },
+   {
+    "mes": 9,
+    "indice": 0.9907,
+    "banda_inferior": 0.9368,
+    "banda_superior": 1.0477
+   },
+   {
+    "mes": 10,
+    "indice": 0.9551,
+    "banda_inferior": 0.8778,
+    "banda_superior": 1.0391
+   },
+   {
+    "mes": 11,
+    "indice": 0.9844,
+    "banda_inferior": 0.8759,
+    "banda_superior": 1.1062
+   },
+   {
+    "mes": 12,
+    "indice": 1.0704,
+    "banda_inferior": 1.0316,
+    "banda_superior": 1.1106
+   }
+  ],
+  "RESTAURANTE|VIR": [
+   {
+    "mes": 1,
+    "indice": 1.0198,
+    "banda_inferior": 0.9014,
+    "banda_superior": 1.1538
+   },
+   {
+    "mes": 2,
+    "indice": 0.964,
+    "banda_inferior": 0.9321,
+    "banda_superior": 0.997
+   },
+   {
+    "mes": 3,
+    "indice": 0.8943,
+    "banda_inferior": 0.7992,
+    "banda_superior": 1.0008
+   },
+   {
+    "mes": 4,
+    "indice": 0.9612,
+    "banda_inferior": 0.7384,
+    "banda_superior": 1.2511
+   },
+   {
+    "mes": 5,
+    "indice": 0.9749,
+    "banda_inferior": 0.7471,
+    "banda_superior": 1.2721
+   },
+   {
+    "mes": 6,
+    "indice": 0.9525,
+    "banda_inferior": 0.767,
+    "banda_superior": 1.1829
+   },
+   {
+    "mes": 7,
+    "indice": 1.2062,
+    "banda_inferior": 0.9202,
+    "banda_superior": 1.5811
+   },
+   {
+    "mes": 8,
+    "indice": 1.0919,
+    "banda_inferior": 0.9937,
+    "banda_superior": 1.1997
+   },
+   {
+    "mes": 9,
+    "indice": 0.9264,
+    "banda_inferior": 0.8472,
+    "banda_superior": 1.013
+   },
+   {
+    "mes": 10,
+    "indice": 0.9297,
+    "banda_inferior": 0.8982,
+    "banda_superior": 0.9624
+   },
+   {
+    "mes": 11,
+    "indice": 0.9658,
+    "banda_inferior": 0.8726,
+    "banda_superior": 1.069
+   },
+   {
+    "mes": 12,
+    "indice": 1.1133,
+    "banda_inferior": 1.0548,
+    "banda_superior": 1.175
+   }
+  ],
+  "RESTAURANTE|HCO": [
+   {
+    "mes": 1,
+    "indice": 1.0696,
+    "banda_inferior": 0.985,
+    "banda_superior": 1.1615
+   },
+   {
+    "mes": 2,
+    "indice": 1.1212,
+    "banda_inferior": 1.088,
+    "banda_superior": 1.1553
+   },
+   {
+    "mes": 3,
+    "indice": 0.9504,
+    "banda_inferior": 0.8002,
+    "banda_superior": 1.1288
+   },
+   {
+    "mes": 4,
+    "indice": 0.8808,
+    "banda_inferior": 0.6859,
+    "banda_superior": 1.1312
+   },
+   {
+    "mes": 5,
+    "indice": 0.938,
+    "banda_inferior": 0.7536,
+    "banda_superior": 1.1675
+   },
+   {
+    "mes": 6,
+    "indice": 1.0164,
+    "banda_inferior": 0.7708,
+    "banda_superior": 1.3402
+   },
+   {
+    "mes": 7,
+    "indice": 0.9562,
+    "banda_inferior": 0.712,
+    "banda_superior": 1.2841
+   },
+   {
+    "mes": 8,
+    "indice": 1.1761,
+    "banda_inferior": 1.1342,
+    "banda_superior": 1.2196
+   },
+   {
+    "mes": 9,
+    "indice": 1.013,
+    "banda_inferior": 0.9518,
+    "banda_superior": 1.0782
+   },
+   {
+    "mes": 10,
+    "indice": 0.9725,
+    "banda_inferior": 0.9187,
+    "banda_superior": 1.0295
+   },
+   {
+    "mes": 11,
+    "indice": 0.9097,
+    "banda_inferior": 0.8402,
+    "banda_superior": 0.9851
+   },
+   {
+    "mes": 12,
+    "indice": 0.996,
+    "banda_inferior": 0.9592,
+    "banda_superior": 1.0343
+   }
+  ],
+  "CAPACITACION|TRU": [
+   {
+    "mes": 1,
+    "indice": 1.493,
+    "banda_inferior": 1.3791,
+    "banda_superior": 1.6163
+   },
+   {
+    "mes": 2,
+    "indice": 1.6265,
+    "banda_inferior": 1.4544,
+    "banda_superior": 1.819
+   },
+   {
+    "mes": 3,
+    "indice": 1.2743,
+    "banda_inferior": 1.0519,
+    "banda_superior": 1.5437
+   },
+   {
+    "mes": 4,
+    "indice": 0.9511,
+    "banda_inferior": 0.6786,
+    "banda_superior": 1.3331
+   },
+   {
+    "mes": 5,
+    "indice": 0.8394,
+    "banda_inferior": 0.602,
+    "banda_superior": 1.1704
+   },
+   {
+    "mes": 6,
+    "indice": 0.8077,
+    "banda_inferior": 0.6403,
+    "banda_superior": 1.0187
+   },
+   {
+    "mes": 7,
+    "indice": 0.679,
+    "banda_inferior": 0.5101,
+    "banda_superior": 0.9038
+   },
+   {
+    "mes": 8,
+    "indice": 1.2232,
+    "banda_inferior": 1.1485,
+    "banda_superior": 1.3028
+   },
+   {
+    "mes": 9,
+    "indice": 1.0524,
+    "banda_inferior": 0.9871,
+    "banda_superior": 1.1222
+   },
+   {
+    "mes": 10,
+    "indice": 0.8252,
+    "banda_inferior": 0.803,
+    "banda_superior": 0.848
+   },
+   {
+    "mes": 11,
+    "indice": 0.7034,
+    "banda_inferior": 0.6414,
+    "banda_superior": 0.7714
+   },
+   {
+    "mes": 12,
+    "indice": 0.5248,
+    "banda_inferior": 0.4847,
+    "banda_superior": 0.5683
+   }
+  ],
+  "CAPACITACION|LES": [
+   {
+    "mes": 1,
+    "indice": 1.4971,
+    "banda_inferior": 1.2965,
+    "banda_superior": 1.7288
+   },
+   {
+    "mes": 2,
+    "indice": 1.5335,
+    "banda_inferior": 1.3643,
+    "banda_superior": 1.7237
+   },
+   {
+    "mes": 3,
+    "indice": 1.3791,
+    "banda_inferior": 1.2761,
+    "banda_superior": 1.4904
+   },
+   {
+    "mes": 4,
+    "indice": 1.0297,
+    "banda_inferior": 0.713,
+    "banda_superior": 1.4871
+   },
+   {
+    "mes": 5,
+    "indice": 0.7458,
+    "banda_inferior": 0.5708,
+    "banda_superior": 0.9744
+   },
+   {
+    "mes": 6,
+    "indice": 0.7957,
+    "banda_inferior": 0.5839,
+    "banda_superior": 1.0845
+   },
+   {
+    "mes": 7,
+    "indice": 0.7631,
+    "banda_inferior": 0.5206,
+    "banda_superior": 1.1186
+   },
+   {
+    "mes": 8,
+    "indice": 1.1526,
+    "banda_inferior": 1.0572,
+    "banda_superior": 1.2566
+   },
+   {
+    "mes": 9,
+    "indice": 1.0461,
+    "banda_inferior": 0.927,
+    "banda_superior": 1.1804
+   },
+   {
+    "mes": 10,
+    "indice": 0.8318,
+    "banda_inferior": 0.7376,
+    "banda_superior": 0.9381
+   },
+   {
+    "mes": 11,
+    "indice": 0.6881,
+    "banda_inferior": 0.6107,
+    "banda_superior": 0.7753
+   },
+   {
+    "mes": 12,
+    "indice": 0.5374,
+    "banda_inferior": 0.4791,
+    "banda_superior": 0.6028
+   }
+  ],
+  "CAPACITACION|VIR": [
+   {
+    "mes": 1,
+    "indice": 1.4417,
+    "banda_inferior": 1.299,
+    "banda_superior": 1.6002
+   },
+   {
+    "mes": 2,
+    "indice": 1.7634,
+    "banda_inferior": 1.5594,
+    "banda_superior": 1.9941
+   },
+   {
+    "mes": 3,
+    "indice": 1.4066,
+    "banda_inferior": 1.338,
+    "banda_superior": 1.4786
+   },
+   {
+    "mes": 4,
+    "indice": 1.0372,
+    "banda_inferior": 0.7185,
+    "banda_superior": 1.4973
+   },
+   {
+    "mes": 5,
+    "indice": 0.7844,
+    "banda_inferior": 0.6254,
+    "banda_superior": 0.9838
+   },
+   {
+    "mes": 6,
+    "indice": 0.8207,
+    "banda_inferior": 0.6358,
+    "banda_superior": 1.0593
+   },
+   {
+    "mes": 7,
+    "indice": 0.6779,
+    "banda_inferior": 0.454,
+    "banda_superior": 1.0123
+   },
+   {
+    "mes": 8,
+    "indice": 1.2072,
+    "banda_inferior": 1.0624,
+    "banda_superior": 1.3716
+   },
+   {
+    "mes": 9,
+    "indice": 0.9972,
+    "banda_inferior": 0.9239,
+    "banda_superior": 1.0763
+   },
+   {
+    "mes": 10,
+    "indice": 0.7557,
+    "banda_inferior": 0.6892,
+    "banda_superior": 0.8286
+   },
+   {
+    "mes": 11,
+    "indice": 0.6735,
+    "banda_inferior": 0.6352,
+    "banda_superior": 0.7141
+   },
+   {
+    "mes": 12,
+    "indice": 0.4345,
+    "banda_inferior": 0.3554,
+    "banda_superior": 0.5311
+   }
+  ],
+  "CAPACITACION|HCO": [
+   {
+    "mes": 1,
+    "indice": 0.5301,
+    "banda_inferior": 0.5079,
+    "banda_superior": 0.5532
+   },
+   {
+    "mes": 2,
+    "indice": 1.5623,
+    "banda_inferior": 1.4616,
+    "banda_superior": 1.6698
+   },
+   {
+    "mes": 3,
+    "indice": 1.5726,
+    "banda_inferior": 1.3461,
+    "banda_superior": 1.8373
+   },
+   {
+    "mes": 4,
+    "indice": 1.3056,
+    "banda_inferior": 1.03,
+    "banda_superior": 1.655
+   },
+   {
+    "mes": 5,
+    "indice": 1.0096,
+    "banda_inferior": 0.7345,
+    "banda_superior": 1.3877
+   },
+   {
+    "mes": 6,
+    "indice": 0.7825,
+    "banda_inferior": 0.6083,
+    "banda_superior": 1.0065
+   },
+   {
+    "mes": 7,
+    "indice": 0.827,
+    "banda_inferior": 0.6048,
+    "banda_superior": 1.131
+   },
+   {
+    "mes": 8,
+    "indice": 0.6788,
+    "banda_inferior": 0.6169,
+    "banda_superior": 0.7469
+   },
+   {
+    "mes": 9,
+    "indice": 1.3283,
+    "banda_inferior": 1.1907,
+    "banda_superior": 1.4819
+   },
+   {
+    "mes": 10,
+    "indice": 0.9239,
+    "banda_inferior": 0.838,
+    "banda_superior": 1.0186
+   },
+   {
+    "mes": 11,
+    "indice": 0.7284,
+    "banda_inferior": 0.6667,
+    "banda_superior": 0.7959
+   },
+   {
+    "mes": 12,
+    "indice": 0.7508,
+    "banda_inferior": 0.7013,
+    "banda_superior": 0.8038
+   }
+  ]
+ }
+}
