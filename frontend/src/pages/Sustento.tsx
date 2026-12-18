@@ -75,13 +75,13 @@ export default function Sustento() {
   }
 
   return (
-    <section>
-      <div className="no-imprimir">
-        <div className="encabezado">
-          <div><p className="sobre">Sistema core (simulado) · {trabajo.cliente.nombre}</p><h1>Propuesta de crédito</h1></div>
-        </div>
-        {error && <Aviso titulo="No se pudo completar">{error}</Aviso>}
-        <div className="grilla2 separa">
+    <section className="pantalla">
+      <div className="encabezado no-imprimir">
+        <div><p className="sobre">Sistema core (simulado) · {trabajo.cliente.nombre}</p><h1>Propuesta de crédito</h1></div>
+      </div>
+      <div className="zona" style={{ gridTemplateColumns: '1fr 1.4fr' }}>
+        <div className="col no-imprimir">
+          {error && <Aviso titulo="No se pudo completar">{error}</Aviso>}
           <div>
             <div className="fila-core c-gris"><span>Producto</span><b>{r.producto.nombre}</b></div>
             <div className="fila-core c-gris"><span>Monto · TEA</span><b>{soles(plan.monto).replace('.00', '')} · {pct(plan.tea, 0)}</b></div>
@@ -92,37 +92,35 @@ export default function Sustento() {
             <h3>Adjuntos</h3>
             <button className="adjunto" onClick={() => window.print()}><i className="c-lavanda"><IArchivo /></i>Resumen para comité.pdf</button>
             <button className="adjunto" onClick={() => descargarCsv(plan, trabajo.cliente.nombre)}><i className="c-carbon"><IArchivo /></i>Cronograma por ciclo.csv</button>
-            <div className="acciones" style={{ marginTop: 14 }}>
-              <button disabled={ocupado || !plan.viable} onClick={() => guardar(false)}>Guardar borrador</button>
-            </div>
           </div>
+          <div className="estira" />
+          <button disabled={ocupado || !plan.viable} onClick={() => guardar(false)}>Guardar borrador</button>
+          <Accion color="carbon" disabled={ocupado || !plan.viable} onClick={() => guardar(true)}>{ocupado ? 'Guardando…' : 'Enviar a Riesgos'}</Accion>
         </div>
-        <Accion color="carbon" disabled={ocupado || !plan.viable} onClick={() => guardar(true)}>{ocupado ? 'Guardando…' : 'Enviar a Riesgos'}</Accion>
-        <h2 style={{ margin: '30px 0 14px' }}>Sustento para el comité <span className="tenue" style={{ fontSize: '1rem' }}>· una página, generado con las cifras del motor</span></h2>
-      </div>
 
-      <article className="tarjeta hoja">
-        <header className="hoja-cab">
-          <div className="marca"><span className="logo" />CrediSync</div>
-          <div className="tenue">Propuesta de cronograma por ciclo · {fecha(new Date().toISOString())}</div>
-        </header>
-        <h2>{s?.titulo ?? 'Preparando el sustento…'}</h2>
-        {s && <>
-          <p>{s.resumen}</p>
-          <div className="kpis">
-            <Kpi color="petroleo" titulo="Cuota/Utilidad máx." valor={num(plan.indicadores.ratio_max_p50)} nota={`límite ${num(r.producto.factor)}`} />
-            <Kpi color="lavanda" titulo="Impago simulado" valor={pct(plan.simulacion.base.prob_impago, 1)} nota={`cuota fija: ${pct(r.fija.simulacion.base.prob_impago, 1)}`} />
-            <Kpi color="carbon" titulo="Interés total" valor={soles(plan.indicadores.total_interes).replace(/\.\d\d$/, '')} nota={`fija: ${soles(r.fija.indicadores.total_interes).replace(/\.\d\d$/, '')}`} />
-            <Kpi color="gris" titulo="TCEA" valor={pct(plan.indicadores.tcea, 2)} nota={`${soles(plan.monto)} · ${plan.plazo_meses} meses`} />
-          </div>
-          <h4>Puntos clave</h4><ul>{s.puntos.map(x => <li key={x}>{x}</li>)}</ul>
-          <h4>Prueba de riesgo</h4><ul>{s.riesgo.map(x => <li key={x}>{x}</li>)}</ul>
-          <h4>Cronograma</h4><TablaCuotas cuotas={plan.cuotas} factor={r.producto.factor} />
-          <h4>Reglas de la Caja</h4><ul>{s.reglas.map(x => <li key={x}>{x}</li>)}</ul>
-          <p className="destacado"><b>Recomendación:</b> {s.recomendacion}</p>
-          <p className="tenue pequeno">Elaborado con CrediSync. Cifras calculadas por el motor; el asistente solo redacta. Prototipo con datos sintéticos.</p>
-        </>}
-      </article>
+        <article className="hoja scroll">
+          <header className="hoja-cab">
+            <div className="marca"><span className="logo" />CrediSync</div>
+            <div className="tenue">Sustento para el comité · {fecha(new Date().toISOString())}</div>
+          </header>
+          <h2>{s?.titulo ?? 'Preparando el sustento…'}</h2>
+          {s && <>
+            <p>{s.resumen}</p>
+            <div className="kpis">
+              <Kpi color="petroleo" titulo="Cuota/Utilidad máx." valor={num(plan.indicadores.ratio_max_p50)} nota={`límite ${num(r.producto.factor)}`} />
+              <Kpi color="lavanda" titulo="Impago simulado" valor={pct(plan.simulacion.base.prob_impago, 1)} nota={`fija: ${pct(r.fija.simulacion.base.prob_impago, 1)}`} />
+              <Kpi color="carbon" titulo="Interés total" valor={soles(plan.indicadores.total_interes).replace(/\.\d\d$/, '')} nota={`fija: ${soles(r.fija.indicadores.total_interes).replace(/\.\d\d$/, '')}`} />
+              <Kpi color="gris" titulo="TCEA" valor={pct(plan.indicadores.tcea, 2)} nota={`${plan.plazo_meses} meses`} />
+            </div>
+            <h4>Puntos clave</h4><ul>{s.puntos.map(x => <li key={x}>{x}</li>)}</ul>
+            <h4>Prueba de riesgo</h4><ul>{s.riesgo.map(x => <li key={x}>{x}</li>)}</ul>
+            <h4>Cronograma</h4><TablaCuotas cuotas={plan.cuotas} factor={r.producto.factor} />
+            <h4>Reglas de la Caja</h4><ul>{s.reglas.map(x => <li key={x}>{x}</li>)}</ul>
+            <p className="destacado" style={{ marginTop: 8 }}><b>Recomendación:</b> {s.recomendacion}</p>
+            <p className="tenue pequeno">Elaborado con CrediSync. Cifras calculadas por el motor; el asistente solo redacta. Prototipo con datos sintéticos.</p>
+          </>}
+        </article>
+      </div>
     </section>
   )
 }

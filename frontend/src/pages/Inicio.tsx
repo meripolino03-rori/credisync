@@ -28,7 +28,7 @@ export default function Inicio() {
   const cuenta = (...e: string[]) => filas.filter(f => e.includes(f.estado)).length
 
   return (
-    <section>
+    <section className="pantalla">
       <div className="encabezado">
         <div><p className="sobre">{perfil?.rol === 'asesor' ? 'Asesor de negocios' : `Rol: ${perfil?.rol ?? ''}`}</p><h1>Hola, {perfil?.nombre || 'asesor'}</h1></div>
         <div className="botones">
@@ -43,8 +43,9 @@ export default function Inicio() {
         <Kpi color="petroleo" titulo="Aprobadas" valor={String(cuenta('aprobado'))} nota="cronograma por ciclo" />
         <Kpi color="gris" titulo="Borradores" valor={String(cuenta('borrador'))} nota="sin enviar" />
       </div>
-      <div className="panel">
+      <div className="panel flex estira">
         <h3>Tus propuestas</h3>
+        <div className="scroll estira">
         {filas.length === 0 ? (
           <p className="vacio">Aún no tienes propuestas. Empieza con una <Link to="/nueva">nueva evaluación</Link>; puedes cargar el cliente de ejemplo.</p>
         ) : filas.map(f => (
@@ -56,6 +57,7 @@ export default function Inicio() {
             <span className="flecha chica"><IFlecha /></span>
           </Link>
         ))}
+        </div>
       </div>
     </section>
   )

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useEstado } from '../estado'
-import { Accion, Aviso, Cronograma, CuotaVsUtilidad, Escenarios, Kpi } from '../components/Comunes'
+import { Accion, Aviso, CuotaVsUtilidad, Escenarios, Kpi, Pestanas, TablaCuotas } from '../components/Comunes'
 import { ICheck } from '../components/Iconos'
 import { ESTADOS, fecha, num, pct, soles } from '../lib/formato'
 import type { Cuota, Escenario, Sustento } from '../types'
@@ -36,6 +36,7 @@ export default function VerPropuesta() {
   const [eventos, setEventos] = useState<Evento[]>([])
   const [comentario, setComentario] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [vista, setVista] = useState<'escenarios' | 'grafico' | 'tabla' | 'sustento' | 'historial'>('escenarios')
 
   const cargar = useCallback(async () => {
     const [a, b, c] = await Promise.all([
@@ -92,12 +93,12 @@ export default function VerPropuesta() {
   const expediente = p.id.slice(0, 4).toUpperCase()
 
   return (
-    <section>
+    <section className="pantalla">
       <div className="encabezado">
         <div className="expediente">
-          <span className="icono"><span className="logo" /></span>
-          <div><p className="sobre">{rol === 'comite' ? 'Comité de créditos' : rol === 'riesgos' ? `Revisión de riesgos · ${perfil?.nombre}` : 'Expediente'} · {expediente} · versión {p.version}</p>
-            <h2 style={{ margin: 0, fontSize: '1.75rem' }}>{p.evaluaciones?.clientes?.nombre} · {p.evaluaciones?.clientes?.negocio}</h2></div>
+          <span className="logo grande" />
+          <div><p className="sobre">{rol === 'comite' ? 'Comité de créditos' : rol === 'riesgos' ? `Revisión de riesgos · ${perfil?.nombre}` : 'Expediente'} · {expediente} · versión {p.version} · {p.alternativa}, {p.plazo_meses} meses</p>
+            <h1>{p.evaluaciones?.clientes?.nombre} · {p.evaluaciones?.clientes?.negocio}</h1></div>
         </div>
         <div className="flujo">
           {pasos.map(([t, e]) => <span key={t} className={e}>{t}</span>)}
@@ -107,57 +108,58 @@ export default function VerPropuesta() {
       </div>
       {error && <Aviso titulo="No se pudo cambiar el estado">{error}</Aviso>}
 
-      <div className="kpis">
-        <Kpi color="petroleo" titulo="Cuota/Utilidad máx." valor={num(p.ratio_max_p50)} nota={`pesimista ${num(p.ratio_max_p10)}`} />
-        <Kpi color="lavanda" titulo="Capital en 3 mayores" valor={pct(top3, 0)} nota={`mayor cuota ${pct(top1, 1)}`} />
-        <Kpi color="carbon" titulo="Interés total" valor={soles(p.total_interes).replace(/\.\d\d$/, '')} nota={`total a pagar ${soles(p.total_pagar)}`} />
-        <Kpi color="gris" titulo="TCEA" valor={pct(p.tcea, 2)} nota={`${p.productos?.nombre} · TEA ${pct(p.tea, 0)}`} />
-      </div>
-
-      <div className="grilla2 separa">
-        <div>
-          <h3>Controles y supuestos</h3>
-          {controles.map(([ok, t, d]) => (
-            <div key={t} className={`control ${ok ? '' : 'atencion'}`}>
-              <i className={ok ? 'c-petroleo' : 'c-lavanda'}>{ok ? <ICheck /> : '!'}</i><b>{t}</b><span>{d}</span>
+      <div className="zona" style={{ gridTemplateColumns: '1fr 1.2fr' }}>
+        <div className="col">
+          <div className="kpis dos">
+            <Kpi color="petroleo" titulo="Cuota/Utilidad máx." valor={num(p.ratio_max_p50)} nota={`pesimista ${num(p.ratio_max_p10)}`} />
+            <Kpi color="lavanda" titulo="Capital en 3 mayores" valor={pct(top3, 0)} nota={`mayor cuota ${pct(top1, 1)}`} />
+            <Kpi color="carbon" titulo="Interés total" valor={soles(p.total_interes).replace(/\.\d\d$/, '')} nota={`total ${soles(p.total_pagar)}`} />
+            <Kpi color="gris" titulo="TCEA" valor={pct(p.tcea, 2)} nota={`${p.productos?.nombre} · TEA ${pct(p.tea, 0)}`} />
+          </div>
+          <div className="panel blanco estira scroll">
+            <div className="panel-cab">
+              <h3>Controles y supuestos</h3>
+              {p.ciclo && <span className="contador c-gris">Confianza <b style={{ color: 'var(--lavanda-osc)' }}>{p.ciclo.confianza}</b></span>}
             </div>
-          ))}
-          <div className="ciclo-cab" style={{ alignItems: 'center' }}>
-            {p.ciclo && <span className="contador c-gris">Confianza <b style={{ color: 'var(--lavanda-osc)' }}>{p.ciclo.confianza}</b></span>}
-            <span className="tenue">sector + calendario · {p.alternativa} · {p.plazo_meses} meses · desembolso {fecha(p.fecha_desembolso)}{peor ? ` · cuota más exigente: ${peor.numero}` : ''}</span>
+            {controles.map(([ok, t, d]) => (
+              <div key={t} className={`control ${ok ? '' : 'atencion'}`}>
+                <i className={ok ? 'c-petroleo' : 'c-lavanda'}>{ok ? <ICheck /> : '!'}</i><b>{t}</b><span>{d}</span>
+              </div>
+            ))}
+            <p className="tenue" style={{ fontSize: 11.5 }}>sector + calendario · desembolso {fecha(p.fecha_desembolso)}{peor ? ` · cuota más exigente: N.º ${peor.numero}` : ''}</p>
+          </div>
+          {botones.length > 0 && (
+            <div className="panel" style={{ flex: 'none' }}>
+              <input placeholder="Comentario (obligatorio para observar o rechazar)" value={comentario} onChange={e => setComentario(e.target.value)} style={{ marginBottom: 8 }} />
+              <div className="acciones">
+                {secundarios.map(([k, t]) => <button key={k} className="blanco" onClick={() => cambiar(k)}>{k === 'observado' ? (rol === 'comite' ? 'Pedir ajustes' : 'Observar') : t}</button>)}
+                {principal && <Accion color={principal[0] === 'propuesto' ? 'carbon' : 'petroleo'} onClick={() => cambiar(principal[0])}>{principal[0] === 'aprobado' ? 'Aprobar plan' : principal[1]}</Accion>}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="panel flex">
+          <div className="panel-cab">
+            <Pestanas valor={vista} onChange={setVista} opciones={[['escenarios', 'Escenarios'], ['grafico', 'Cuota vs. utilidad'], ['tabla', 'Cronograma'], ['sustento', 'Sustento'], ['historial', `Historial ${eventos.length}`]]} />
+          </div>
+          <div className="estira scroll" style={{ display: 'flex', flexDirection: 'column' }}>
+            {vista === 'escenarios' && <>
+              {p.simulacion ? <Escenarios plan={p.simulacion.plan} fija={p.simulacion.fija} /> : <p className="tenue">Sin simulación guardada.</p>}
+              {p.sustento && <p className="destacado" style={{ marginTop: 10 }}>{p.sustento.recomendacion}</p>}
+            </>}
+            {vista === 'grafico' && <CuotaVsUtilidad cuotas={cuotas} factor={factor} />}
+            {vista === 'tabla' && <TablaCuotas cuotas={cuotas} factor={factor} />}
+            {vista === 'sustento' && (p.sustento ? <>
+              <p style={{ fontSize: 13 }}>{p.sustento.resumen}</p>
+              <ul className="lista-reglas" style={{ marginTop: 8 }}>{p.sustento.reglas.map(x => { const ok = !x.startsWith('✘'); return <li key={x} className={ok ? '' : 'falla'}><i>{ok ? '✓' : '!'}</i><div>{x.replace(/^[✔✘]\s*/, '')}</div></li> })}</ul>
+            </> : <p className="tenue">Sin sustento.</p>)}
+            {vista === 'historial' && <ul className="historial">{eventos.map(e => (
+              <li key={e.id}><b>{fecha(e.creado_en)}</b> · {e.perfiles?.nombre ?? '—'} · {e.accion === 'crear' ? 'creó la propuesta' : `${ESTADOS[e.estado_anterior ?? ''] ?? e.estado_anterior} → ${ESTADOS[e.estado_nuevo ?? ''] ?? e.estado_nuevo}`}
+                {e.comentario && <><br /><i>{e.comentario}</i></>}</li>))}
+            </ul>}
           </div>
         </div>
-        <div className="panel">
-          <h3>Escenarios · impago y pérdida esperada</h3>
-          {p.simulacion ? <Escenarios plan={p.simulacion.plan} fija={p.simulacion.fija} /> : <p className="tenue">Sin simulación guardada.</p>}
-          {p.sustento && <p className="destacado" style={{ marginTop: 14 }}>{p.sustento.recomendacion}</p>}
-        </div>
-      </div>
-
-      <div className="panel"><h3>Cuota vs. utilidad por periodo</h3><CuotaVsUtilidad cuotas={cuotas} factor={factor} /></div>
-
-      {botones.length > 0 && (
-        <div className="panel blanco">
-          <h3>Tu decisión</h3>
-          <label>Comentario <small>obligatorio para observar o rechazar</small><textarea value={comentario} onChange={e => setComentario(e.target.value)} rows={2} /></label>
-          <div className="acciones">
-            {secundarios.map(([k, t]) => <button key={k} onClick={() => cambiar(k)}>{k === 'observado' ? (rol === 'comite' ? 'Pedir ajustes' : 'Observar') : t}</button>)}
-            {principal && <Accion color={principal[0] === 'propuesto' ? 'carbon' : 'petroleo'} onClick={() => cambiar(principal[0])}>{principal[0] === 'aprobado' ? 'Aprobar plan' : principal[1]}</Accion>}
-          </div>
-        </div>
-      )}
-
-      <Cronograma cuotas={cuotas} factor={factor} />
-      <div className="grilla2">
-        {p.sustento && (
-          <div className="panel"><h3>Sustento</h3><p style={{ marginTop: 0 }}>{p.sustento.resumen}</p>
-            <ul className="lista-reglas">{p.sustento.reglas.map(x => { const ok = !x.startsWith('✘'); return <li key={x} className={ok ? '' : 'falla'}><i>{ok ? '✓' : '!'}</i><div>{x.replace(/^[✔✘]\s*/, '')}</div></li> })}</ul></div>
-        )}
-        <div className="panel"><h3>Historial (auditoría)</h3>
-          <ul className="historial">{eventos.map(e => (
-            <li key={e.id}><b>{fecha(e.creado_en)}</b> · {e.perfiles?.nombre ?? '—'} · {e.accion === 'crear' ? 'creó la propuesta' : `${ESTADOS[e.estado_anterior ?? ''] ?? e.estado_anterior} → ${ESTADOS[e.estado_nuevo ?? ''] ?? e.estado_nuevo}`}
-              {e.comentario && <><br /><i>{e.comentario}</i></>}</li>))}
-          </ul></div>
       </div>
     </section>
   )

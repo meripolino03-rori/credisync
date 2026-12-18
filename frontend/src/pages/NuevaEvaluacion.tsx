@@ -109,7 +109,7 @@ export default function NuevaEvaluacion() {
   ].filter(Boolean).length
 
   return (
-    <form onSubmit={enviar}>
+    <form className="pantalla" onSubmit={enviar}>
       <div className="encabezado">
         <div><p className="sobre">Pantalla 0 · en la visita al negocio</p><h1>Calendario del negocio</h1></div>
         <div className="botones">
@@ -119,69 +119,76 @@ export default function NuevaEvaluacion() {
       </div>
       {error && <Aviso titulo="Revisa esto">{error}</Aviso>}
 
-      <div className="panel">
-        <div className="ciclo-cab"><h3>1 y 3 · Toca cada mes</h3><span className="tenue">cada toque cambia: normal → vende más → flojo → compra</span></div>
-        <div className="calendario">
-          {MESES.map((n, i) => {
-            const [clase, texto] = ESTILO[estadoMes(i + 1)]
-            return <button type="button" key={n} className={`mes ${clase}`} onClick={() => tocarMes(i + 1)}><span>{n}</span><small>{texto}</small></button>
-          })}
+      <div className="zona" style={{ gridTemplateColumns: '1.15fr 1fr' }}>
+        <div className="col">
+          <div className="panel">
+            <div className="panel-cab"><h3>1 y 3 · Toca cada mes</h3><span className="tenue" style={{ fontSize: 11.5 }}>normal → vende más → flojo → compra</span></div>
+            <div className="calendario">
+              {MESES.map((n, i) => {
+                const [clase, texto] = ESTILO[estadoMes(i + 1)]
+                return <button type="button" key={n} className={`mes ${clase}`} onClick={() => tocarMes(i + 1)}><span>{n}</span><small>{texto}</small></button>
+              })}
+            </div>
+            <div className="leyenda">
+              <span><i style={{ background: 'var(--petroleo)' }} />vende más</span>
+              <span><i style={{ background: 'var(--gris-3)' }} />flojo</span>
+              <span><i style={{ background: 'var(--lavanda)' }} />compra mercadería</span>
+              <span><i style={{ background: 'white', border: '1.5px dashed var(--gris-3)' }} />normal</span>
+            </div>
+            <div className="fila-pil"><span>2 · En un mes bueno vende</span>
+              <span className="botones"><input type="number" min={1} max={6} step={0.1} value={Number((1 + f.calendario.pct_mes_bueno).toFixed(2))} onChange={e => cal('pct_mes_bueno', Math.max(0, +e.target.value - 1))} style={{ width: 84 }} /><b style={{ paddingRight: 10 }}>×</b></span></div>
+            <div className="fila-pil"><span>4 · Le pagan</span>
+              <select value={f.calendario.dias_cobranza} onChange={e => cal('dias_cobranza', +e.target.value)}>
+                <option value={0}>Al contado</option><option value={15}>A 15 días</option><option value={30}>A 30 días</option>
+                <option value={60}>A 60 días</option><option value={90}>A 90 días</option>
+                {![0, 15, 30, 60, 90].includes(f.calendario.dias_cobranza) && <option value={f.calendario.dias_cobranza}>A {f.calendario.dias_cobranza} días</option>}
+              </select></div>
+            <div className="fila-pil ancha" style={{ marginBottom: 0 }}><span>5 · Fechas especiales</span>
+              <input placeholder="Ej.: inicio de clases, Navidad" value={f.calendario.fechas_especiales ?? ''} onChange={e => cal('fechas_especiales', e.target.value)} /></div>
+          </div>
+          <div className="panel">
+            <h3>Crédito solicitado</h3>
+            <div className="grilla3">
+              <label>Producto<select value={f.credito.producto} onChange={e => { const p = productos.find(x => x.codigo === e.target.value); setF({ ...f, credito: { ...f.credito, producto: e.target.value, tea: p ? Number(p.tea_referencial) : f.credito.tea } }) }}>
+                {productos.map(p => <option key={p.id} value={p.codigo}>{p.nombre} ({Number(p.factor_cuota_utilidad).toFixed(2)})</option>)}</select></label>
+              <label>Monto (S/)<input type="number" min={1} value={f.credito.monto} onChange={e => cre('monto', +e.target.value)} required /></label>
+              <label>TEA (0.32 = 32%)<input type="number" min={0.01} max={1.5} step={0.0001} value={f.credito.tea} onChange={e => cre('tea', +e.target.value)} required /></label>
+              <label>Plazo en meses {prod ? `(${prod.plazo_min_meses} a ${prod.plazo_max_meses})` : ''}<input type="number" min={prod?.plazo_min_meses ?? 3} max={prod?.plazo_max_meses ?? 60} value={f.credito.plazo_meses} onChange={e => cre('plazo_meses', +e.target.value)} required /></label>
+              <label>Desembolso<input type="date" value={f.credito.fecha_desembolso} onChange={e => cre('fecha_desembolso', e.target.value)} required /></label>
+              <label>Factor del asesor (opcional)<input type="number" min={0.1} max={0.99} step={0.01} placeholder="ej. 0.75" value={f.credito.factor_asesor ?? ''} onChange={e => cre('factor_asesor', e.target.value ? +e.target.value : null)} /></label>
+            </div>
+          </div>
         </div>
-        <div className="leyenda">
-          <span><i style={{ background: 'var(--petroleo)' }} />vende más (campaña)</span>
-          <span><i style={{ background: 'var(--gris-3)' }} />mes flojo</span>
-          <span><i style={{ background: 'var(--lavanda)' }} />compra mercadería o insumos</span>
-          <span><i style={{ background: 'white', border: '1.5px dashed var(--gris-3)' }} />mes normal</span>
-        </div>
-        <div style={{ height: 14 }} />
-        <div className="fila-pil"><span>2 · En un mes bueno vende</span>
-          <span className="botones"><input type="number" min={1} max={6} step={0.1} value={Number((1 + f.calendario.pct_mes_bueno).toFixed(2))} onChange={e => cal('pct_mes_bueno', Math.max(0, +e.target.value - 1))} style={{ width: 110 }} /><b style={{ paddingRight: 14 }}>×</b></span></div>
-        <div className="fila-pil"><span>4 · Le pagan</span>
-          <select value={f.calendario.dias_cobranza} onChange={e => cal('dias_cobranza', +e.target.value)}>
-            <option value={0}>Al contado</option><option value={15}>A 15 días</option><option value={30}>A 30 días</option>
-            <option value={60}>A 60 días</option><option value={90}>A 90 días</option>
-            {![0, 15, 30, 60, 90].includes(f.calendario.dias_cobranza) && <option value={f.calendario.dias_cobranza}>A {f.calendario.dias_cobranza} días</option>}
-          </select></div>
-        <div className="fila-pil ancha"><span>5 · Fechas especiales</span>
-          <input placeholder="Ej.: inicio de clases, Fiestas Patrias, Navidad" value={f.calendario.fechas_especiales ?? ''} onChange={e => cal('fechas_especiales', e.target.value)} /></div>
-      </div>
 
-      <div className="grilla2 separa">
-        <div className="panel">
-          <h3>Cliente</h3>
-          <label>DNI o RUC<input value={f.cliente.documento} onChange={e => cli('documento', e.target.value)} required /></label>
-          <label>Nombre<input value={f.cliente.nombre} onChange={e => cli('nombre', e.target.value)} required /></label>
-          <label>Negocio<input value={f.cliente.negocio} onChange={e => cli('negocio', e.target.value)} required /></label>
-          <label>Rubro<select value={f.cliente.sector} onChange={e => cli('sector', e.target.value)} required>
-            <option value="">Elige…</option>{sectores.map(s => <option key={s.id} value={s.codigo}>{s.nombre}</option>)}</select></label>
-          <label>Zona<select value={f.cliente.zona} onChange={e => cli('zona', e.target.value)} required>
-            <option value="">Elige…</option>{zonas.map(z => <option key={z.id} value={z.codigo}>{z.nombre} ({z.region})</option>)}</select></label>
-          <label className="check"><input type="checkbox" checked={f.cliente.formal} onChange={e => cli('formal', e.target.checked)} /> Negocio formal (con RUC)</label>
-        </div>
-        <div className="panel">
-          <h3>Evaluación de un mes promedio</h3>
-          <label>Ventas mensuales (S/)<input type="number" min={1} value={f.evaluacion.ventas_mensuales_promedio} onChange={e => eva('ventas_mensuales_promedio', +e.target.value)} required /></label>
-          <label>Costo de ventas (0.35 = 35% de lo que vende)<input type="number" min={0} max={0.99} step={0.01} value={f.evaluacion.costo_ventas_pct} onChange={e => eva('costo_ventas_pct', +e.target.value)} /></label>
-          <label>Gastos del negocio (S/ al mes)<input type="number" min={0} value={f.evaluacion.gastos_operativos} onChange={e => eva('gastos_operativos', +e.target.value)} /></label>
-          <label>Gastos de la familia (S/ al mes)<input type="number" min={0} value={f.evaluacion.gastos_familiares} onChange={e => eva('gastos_familiares', +e.target.value)} /></label>
-          <label>Otras cuotas que paga (S/ al mes)<input type="number" min={0} value={f.evaluacion.otras_cuotas} onChange={e => eva('otras_cuotas', +e.target.value)} /></label>
-          <div className="utilidad-viva c-petroleo"><span>Utilidad neta de un mes promedio</span><b>{soles(utilidad)}</b></div>
-        </div>
-      </div>
-
-      <div className="panel">
-        <h3>Crédito solicitado</h3>
-        <div className="grilla3">
-          <label>Producto<select value={f.credito.producto} onChange={e => { const p = productos.find(x => x.codigo === e.target.value); setF({ ...f, credito: { ...f.credito, producto: e.target.value, tea: p ? Number(p.tea_referencial) : f.credito.tea } }) }}>
-            {productos.map(p => <option key={p.id} value={p.codigo}>{p.nombre} (factor {Number(p.factor_cuota_utilidad).toFixed(2)})</option>)}</select></label>
-          <label>Monto (S/)<input type="number" min={1} value={f.credito.monto} onChange={e => cre('monto', +e.target.value)} required /></label>
-          <label>TEA (0.32 = 32%)<input type="number" min={0.01} max={1.5} step={0.0001} value={f.credito.tea} onChange={e => cre('tea', +e.target.value)} required /></label>
-          <label>Plazo en meses{prod && <small>de {prod.plazo_min_meses} a {prod.plazo_max_meses}</small>}<input type="number" min={prod?.plazo_min_meses ?? 3} max={prod?.plazo_max_meses ?? 60} value={f.credito.plazo_meses} onChange={e => cre('plazo_meses', +e.target.value)} required /></label>
-          <label>Fecha de desembolso<input type="date" value={f.credito.fecha_desembolso} onChange={e => cre('fecha_desembolso', e.target.value)} required /></label>
-          <label>Factor del asesor <small>opcional, menor al del producto</small><input type="number" min={0.1} max={0.99} step={0.01} value={f.credito.factor_asesor ?? ''} onChange={e => cre('factor_asesor', e.target.value ? +e.target.value : null)} /></label>
+        <div className="col">
+          <div className="panel">
+            <h3>Cliente</h3>
+            <div className="grilla3">
+              <label>DNI o RUC<input value={f.cliente.documento} onChange={e => cli('documento', e.target.value)} required /></label>
+              <label>Nombre<input value={f.cliente.nombre} onChange={e => cli('nombre', e.target.value)} required /></label>
+              <label>Negocio<input value={f.cliente.negocio} onChange={e => cli('negocio', e.target.value)} required /></label>
+              <label>Rubro<select value={f.cliente.sector} onChange={e => cli('sector', e.target.value)} required>
+                <option value="">Elige…</option>{sectores.map(s => <option key={s.id} value={s.codigo}>{s.nombre}</option>)}</select></label>
+              <label>Zona<select value={f.cliente.zona} onChange={e => cli('zona', e.target.value)} required>
+                <option value="">Elige…</option>{zonas.map(z => <option key={z.id} value={z.codigo}>{z.nombre}</option>)}</select></label>
+              <label className="check" style={{ alignSelf: 'end', paddingBottom: 8 }}><input type="checkbox" checked={f.cliente.formal} onChange={e => cli('formal', e.target.checked)} /> Formal (con RUC)</label>
+            </div>
+          </div>
+          <div className="panel estira">
+            <h3>Evaluación de un mes promedio</h3>
+            <div className="grilla3">
+              <label>Ventas (S/ al mes)<input type="number" min={1} value={f.evaluacion.ventas_mensuales_promedio} onChange={e => eva('ventas_mensuales_promedio', +e.target.value)} required /></label>
+              <label>Costo de ventas (0.35 = 35%)<input type="number" min={0} max={0.99} step={0.01} value={f.evaluacion.costo_ventas_pct} onChange={e => eva('costo_ventas_pct', +e.target.value)} /></label>
+              <label>Gastos del negocio (S/)<input type="number" min={0} value={f.evaluacion.gastos_operativos} onChange={e => eva('gastos_operativos', +e.target.value)} /></label>
+              <label>Gastos de la familia (S/)<input type="number" min={0} value={f.evaluacion.gastos_familiares} onChange={e => eva('gastos_familiares', +e.target.value)} /></label>
+              <label>Otras cuotas (S/)<input type="number" min={0} value={f.evaluacion.otras_cuotas} onChange={e => eva('otras_cuotas', +e.target.value)} /></label>
+              <div />
+              <div className="utilidad-viva c-petroleo"><span>Utilidad neta de un mes promedio</span><b>{soles(utilidad)}</b></div>
+            </div>
+          </div>
+          <Accion type="submit" color="carbon" disabled={ocupado}>{ocupado ? 'Estimando el ciclo y calculando los planes…' : 'Estimar ciclo y generar plan'}</Accion>
         </div>
       </div>
-      <Accion type="submit" color="carbon" disabled={ocupado}>{ocupado ? 'Estimando el ciclo y calculando los planes…' : 'Estimar ciclo y generar plan'}</Accion>
     </form>
   )
 }

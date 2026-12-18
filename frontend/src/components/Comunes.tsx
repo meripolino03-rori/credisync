@@ -237,3 +237,11 @@ export function Cronograma({ cuotas, factor, abierto = false, titulo = 'Cronogra
     </details>
   )
 }
+
+export function Pestanas<T extends string>({ opciones, valor, onChange }: { opciones: [T, string][]; valor: T; onChange: (v: T) => void }) {
+  return (
+    <div className="pestanas">
+      {opciones.map(([k, t]) => <button type="button" key={k} className={valor === k ? 'on' : ''} onClick={() => onChange(k)}>{t}</button>)}
+    </div>
+  )
+}

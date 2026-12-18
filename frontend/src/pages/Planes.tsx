@@ -57,7 +57,7 @@ export default function Planes() {
   }
 
   return (
-    <section>
+    <section className="pantalla">
       <div className="encabezado">
         <div>
           <p className="sobre">{trabajo.cliente.nombre} · {soles(trabajo.credito.monto).replace('.00', '')} · {trabajo.credito.plazo_meses} meses · TEA {pct(trabajo.credito.tea, 0)}</p>
@@ -68,24 +68,22 @@ export default function Planes() {
       {!r.apto && (
         <Aviso titulo="No hay un plan seguro para este monto.">
           {r.mensaje}
-          <div className="botones"><button className="chico" onClick={() => nav('/nueva')}>Volver a la evaluación</button></div>
+          <div className="botones"><button className="chico blanco" onClick={() => nav('/nueva')}>Volver a la evaluación</button></div>
         </Aviso>
       )}
       <div className="planes">
         {ORDEN.map(k => tarjeta(k, r.alternativas[k]))}
         {tarjeta('fija', r.fija)}
       </div>
-      <div className="panel">
-        <div className="ciclo-cab">
+      <div className="panel flex estira">
+        <div className="panel-cab">
           <div>
-            <h2>Así es su negocio</h2>
-            <p>{fraseCiclo(r.ciclo)} Utilidad esperada en el año: <b>{soles(r.ciclo.utilidad_anual_p50)}</b>.</p>
+            <h3 style={{ marginBottom: 2 }}>Así es su negocio</h3>
+            <p className="tenue" style={{ fontSize: 12.5 }}>{fraseCiclo(r.ciclo)} Utilidad esperada en el año: <b style={{ color: 'var(--texto)' }}>{soles(r.ciclo.utilidad_anual_p50)}</b> · {r.ciclo.sector}, {r.ciclo.zona}.</p>
           </div>
-          <span className="contador c-lavanda-clara" title={`Peso del dato propio del cliente: ${pct(r.ciclo.peso_cliente)}`}>
-            Confianza <b>{r.ciclo.confianza}</b></span>
+          <span className="contador c-lavanda-clara" title={`Peso del dato propio del cliente: ${pct(r.ciclo.peso_cliente)}`}>Confianza <b>{r.ciclo.confianza}</b></span>
         </div>
         <CapsulasCiclo ciclo={r.ciclo} plan={plan} mesInicial={mesInicial} />
-        <p className="tenue pequeno">{r.ciclo.sector} · {r.ciclo.zona} · {r.producto.nombre} (factor {num(r.producto.factor)}). La barra muestra la utilidad esperada de cada mes y su parte clara el rango optimista; la marca lavanda es la cuota del plan elegido llevada a un mes.</p>
       </div>
     </section>
   )

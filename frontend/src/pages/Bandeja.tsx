@@ -28,19 +28,19 @@ export default function Bandeja() {
 
   const FILTROS: [string, string][] = [['pendientes', 'Pendientes para mi rol'], ['todas', 'Todas'], ...Object.entries(ESTADOS)]
   return (
-    <section>
+    <section className="pantalla">
       <div className="encabezado">
         <div><p className="sobre">{perfil?.rol === 'comite' ? 'Comité de créditos' : 'Revisión de riesgos'} · {perfil?.nombre}</p>
           <h1>{perfil?.rol === 'comite' ? 'Expedientes en comité' : 'Propuestas por revisar'}</h1></div>
         <span className="contador c-lavanda-clara">En la bandeja <b>{filas.length}</b></span>
       </div>
-      <div className="chips separa">
+      <div className="chips" style={{ marginTop: 0 }}>
         {FILTROS.map(([k, t]) => (
           <button key={k} className={`chico ${filtro === k ? 'c-petroleo' : ''}`} onClick={() => setFiltro(k)}>{t}</button>
         ))}
       </div>
       {error && <Aviso titulo="No se pudo leer la bandeja">{error}</Aviso>}
-      <div className="panel">
+      <div className="panel flex estira"><div className="scroll estira">
         {filas.length === 0 ? <p className="vacio">No hay propuestas en esta bandeja.</p> : filas.map(f => (
           <Link key={f.id} to={`/propuesta/${f.id}`} className="fila-exp">
             <div><b>{f.cliente}</b><small>{f.negocio} · {f.sector}, {f.zona}</small></div>
@@ -50,7 +50,7 @@ export default function Bandeja() {
             <span className="flecha chica"><IFlecha /></span>
           </Link>
         ))}
-      </div>
+      </div></div>
     </section>
   )
 }

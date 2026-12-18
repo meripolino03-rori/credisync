@@ -56,61 +56,66 @@ export default function Ajustar() {
   }
 
   return (
-    <section>
+    <section className="pantalla">
       <div className="encabezado">
         <div><p className="sobre">Opción {original.nombre.toLowerCase()} · mueve el monto de cualquier cuota</p><h1>Ajustar cuotas</h1></div>
         <span className="contador c-gris">{ocupado ? 'Recalculando…' : 'Recalcula al instante'}</span>
       </div>
 
-      {base.cuotas.slice(0, -1).map((c, i) => {
-        const cambiada = Math.abs((cuotas[i] ?? 0) - (original.cuotas[i]?.cuota ?? 0)) > 0.5
-        const color = cambiada ? 'var(--lavanda)' : PISTA[colorEtapa(c.etapa)]
-        const v = cuotas[i] ?? 0
-        return (
-          <div className={`ajuste ${cambiada ? 'cambiada' : ''}`} key={c.numero} title={`Utilidad esperada del periodo: ${soles(c.utilidad_esperada)}`}>
-            <span className="n">{c.numero}</span>
-            <span className="f">{fechaCorta(c.fecha_vencimiento)}</span>
-            <input type="range" min={0} max={tope} step={10} value={Math.min(v, tope)}
-              style={{ ['--p' as string]: `${(Math.min(v, tope) / tope) * 100}%`, ['--pista' as string]: color }}
-              onChange={e => { const x = [...cuotas]; x[i] = +e.target.value; setCuotas(x) }} />
-            <input type="number" min={0} step={10} value={Math.round(v * 100) / 100}
-              onChange={e => { const x = [...cuotas]; x[i] = +e.target.value; setCuotas(x) }} />
+      <div className="zona" style={{ gridTemplateColumns: '1.3fr 1fr' }}>
+        <div className="panel flex blanco">
+          <div className="estira scroll">
+            {base.cuotas.slice(0, -1).map((c, i) => {
+              const cambiada = Math.abs((cuotas[i] ?? 0) - (original.cuotas[i]?.cuota ?? 0)) > 0.5
+              const color = cambiada ? 'var(--lavanda)' : PISTA[colorEtapa(c.etapa)]
+              const v = cuotas[i] ?? 0
+              return (
+                <div className={`ajuste ${cambiada ? 'cambiada' : ''}`} key={c.numero} title={`Utilidad esperada del periodo: ${soles(c.utilidad_esperada)}`}>
+                  <span className="n">{c.numero}</span>
+                  <span className="f">{fechaCorta(c.fecha_vencimiento)}</span>
+                  <input type="range" min={0} max={tope} step={10} value={Math.min(v, tope)}
+                    style={{ ['--p' as string]: `${(Math.min(v, tope) / tope) * 100}%`, ['--pista' as string]: color }}
+                    onChange={e => { const x = [...cuotas]; x[i] = +e.target.value; setCuotas(x) }} />
+                  <input type="number" min={0} step={10} value={Math.round(v * 100) / 100}
+                    onChange={e => { const x = [...cuotas]; x[i] = +e.target.value; setCuotas(x) }} />
+                </div>
+              )
+            })}
+            <div className="ajuste final">
+              <span className="n">{n}</span>
+              <span>{fechaCorta(base.cuotas[n - 1].fecha_vencimiento)} · se recalcula sola para cerrar el saldo en cero</span>
+              <b>{soles(vista.cuotas[n - 1]?.cuota)}</b>
+            </div>
           </div>
-        )
-      })}
-      <div className="ajuste final">
-        <span className="n">{n}</span>
-        <span>{fechaCorta(base.cuotas[n - 1].fecha_vencimiento)} · se recalcula sola para cerrar el saldo en cero</span>
-        <b>{soles(vista.cuotas[n - 1]?.cuota)}</b>
-      </div>
-
-      {error && <Aviso titulo="El motor no pudo validar el ajuste">{error}</Aviso>}
-      {resultado && resultado.sugerencias.length > 0 && (
-        <Aviso titulo={resultado.sugerencias[0]}>
-          {resultado.sugerencias.length > 1 && <ul>{resultado.sugerencias.slice(1).map(s => <li key={s}>{s}</li>)}</ul>}
-        </Aviso>
-      )}
-
-      <div className="grilla2 separa" style={{ marginTop: 18 }}>
-        <div className="panel"><h3>Reglas</h3><ListaReglas reglas={vista.reglas} /></div>
-        <div className="panel">
-          <h3>Efecto del ajuste</h3>
-          <ul className="lista-reglas">
-            <li><i>·</i><div>Concentración: la cuota mayor es el <b>{pct(vista.indicadores.concentracion_max, 1)}</b> del capital; las tres mayores, {pct(vista.indicadores.concentracion_top3, 1)}.</div></li>
-            <li className={fueraFactor ? 'falla' : ''}><i>{fueraFactor ? '!' : '·'}</i><div>{MESES[peor.meses[0] - 1]}: Cuota/Utilidad <b>{num(peor.ratio_p50)}</b>{fueraFactor ? ' (supera el factor)' : ` (límite ${num(r.producto.factor)})`}</div></li>
-            <li><i>·</i><div>Interés total: {soles(vista.indicadores.total_interes)} ({vista.indicadores.total_interes >= original.indicadores.total_interes ? '+' : '−'}{soles(Math.abs(vista.indicadores.total_interes - original.indicadores.total_interes))} frente a la opción del sistema).</div></li>
-            <li><i>·</i><div>El ajuste queda registrado en el sustento.</div></li>
-          </ul>
         </div>
-      </div>
 
-      <div className="acciones">
-        <button onClick={volver}>Volver a la recomendada</button>
-        <button onClick={() => nav('/detalle')}>Ver detalle</button>
-        <Accion color="carbon" disabled={!resultado || !resultado.viable || ocupado}
-          onClick={() => { if (resultado) { setTrabajo({ ...trabajo, ajustada: resultado }); nav('/detalle') } }}>
-          {resultado && !resultado.viable ? 'Corrige las reglas para guardar' : 'Guardar ajuste'}
-        </Accion>
+        <div className="col">
+          {error && <Aviso titulo="El motor no pudo validar el ajuste">{error}</Aviso>}
+          {resultado && resultado.sugerencias.length > 0 && (
+            <Aviso titulo={resultado.sugerencias[0]}>
+              {resultado.sugerencias.length > 1 && <ul>{resultado.sugerencias.slice(1).map(x => <li key={x}>{x}</li>)}</ul>}
+            </Aviso>
+          )}
+          <div className="panel flex estira">
+            <h3>Reglas</h3>
+            <div className="scroll"><ListaReglas reglas={vista.reglas} /></div>
+          </div>
+          <div className="panel" style={{ flex: 'none' }}>
+            <h3>Efecto del ajuste</h3>
+            <ul className="lista-reglas">
+              <li><i>·</i><div>Cuota mayor: <b>{pct(vista.indicadores.concentracion_max, 1)}</b> del capital; tres mayores: {pct(vista.indicadores.concentracion_top3, 1)}.</div></li>
+              <li className={fueraFactor ? 'falla' : ''}><i>{fueraFactor ? '!' : '·'}</i><div>{MESES[peor.meses[0] - 1]}: Cuota/Utilidad <b>{num(peor.ratio_p50)}</b>{fueraFactor ? ' (supera el factor)' : ` (límite ${num(r.producto.factor)})`}</div></li>
+              <li><i>·</i><div>Interés: {soles(vista.indicadores.total_interes)} ({vista.indicadores.total_interes >= original.indicadores.total_interes ? '+' : '−'}{soles(Math.abs(vista.indicadores.total_interes - original.indicadores.total_interes))} frente a la opción del sistema).</div></li>
+            </ul>
+          </div>
+          <div className="acciones">
+            <button onClick={volver}>Volver a la recomendada</button>
+            <Accion color="carbon" disabled={!resultado || !resultado.viable || ocupado}
+              onClick={() => { if (resultado) { setTrabajo({ ...trabajo, ajustada: resultado }); nav('/detalle') } }}>
+              {resultado && !resultado.viable ? 'Corrige las reglas' : 'Guardar ajuste'}
+            </Accion>
+          </div>
+        </div>
       </div>
     </section>
   )
