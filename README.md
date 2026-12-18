@@ -1,306 +1,245 @@
-# CrediSync · Sistema de planes de pago por ciclo
+# CrediSync · Planes de pago que siguen el ciclo del negocio
 
-Sistema de apoyo a la decisión que estima el ciclo económico de un cliente MYPE y propone, desde la admisión del crédito, un cronograma con cuotas y periodos que siguen ese ciclo, respetando las reglas de Caja Trujillo.
+Prototipo funcional de un **sistema de apoyo a la decisión** para créditos MYPE de Caja Trujillo (propuesta del Desafío NEG-01, Cajathon 2026; proyecto del curso Ingeniería Empresarial, UNHEVAL). CrediSync estima el ciclo de ventas de cada negocio y propone, desde la admisión del crédito, un cronograma con cuotas adaptadas a ese ciclo en lugar de la cuota fija, respetando todas las reglas de la Caja y probándolo frente al riesgo.
 
-Proyecto académico del curso **Ingeniería Empresarial (UNHEVAL, 2026-II)**. Funciona con **datos sintéticos**: no usa información real de clientes.
+- **Aplicación:** https://meripolino03-rori.github.io/credisync/
+- **Motor (API):** https://credisync-motor.onrender.com/salud
+- **Datos:** sintéticos (la Caja no comparte información real).
 
 ---
 
-## 1. Cómo está armado
+## 1. Qué hace
 
-```
-Navegador (React)  ──►  Supabase (PostgreSQL + Auth + RLS)   guarda clientes, evaluaciones, propuestas, cuotas y auditoría
-       │
-       └──────────►  API del motor (Python · FastAPI)         calcula: ciclo → cronograma → riesgo → explicación
-                         └─ lee los catálogos e índices de Supabase (o del archivo local si no hay conexión)
-```
+| Paso | Pantalla | Quién | Qué pasa |
+|---|---|---|---|
+| — | Cartera de clientes | Todos | Busca clientes por nombre, negocio, DNI o RUC; perfil con historial |
+| 0 | Nueva evaluación (3 pasos) | Asesor | Cliente y evaluación económica → calendario del negocio (5 preguntas) → crédito |
+| 1 | Elige el plan | Asesor | Plan equilibrado, prudente y por campaña, más la cuota fija para comparar; gráfico del ciclo |
+| 2 | Ver detalle | Asesor | Por qué cada cuota es así, reglas, escenarios; también el detalle de la cuota fija |
+| 3 | Ajustar | Asesor | Mueve cuotas; el motor recalcula al instante y sugiere correcciones |
+| 4–5 | Sustento y core | Asesor | Informe formal en PDF, cronograma en CSV y envío a Riesgos |
+| 6 | Revisión | Riesgos | Controles automáticos; valida u observa |
+| 7 | Comité | Comité | Aprueba, observa o rechaza |
+| — | Corrección | Asesor | Lo observado vuelve al asesor y se guarda como **nueva versión** enlazada |
 
-| Pieza | Qué hace | Dónde está |
+Cada propuesta muestra **quién la creó** (nombre, rol, correo, fecha y hora), su número de expediente, su versión y **quién hizo el último movimiento**. Todo cambio de estado queda en la auditoría.
+
+### Flujo de estados (lo valida la base de datos)
+
+`Borrador → Propuesto → Validado por Riesgos (u Observado) → En comité → Aprobado (u Observado / Rechazado)`
+
+### Roles y lo que ve cada uno (seguridad por filas, RLS)
+
+| Rol | Ve | Puede |
 |---|---|---|
-| **Base de datos** | Tablas, roles, seguridad por filas (RLS), flujo de estados y auditoría | `supabase/migrations/` |
-| **Datos semilla** | 3 productos, 7 rubros, 4 zonas, series 2019-2025 e índices estacionales | `supabase/seed.sql` |
-| **Capa 1** | Patrón estacional del rubro en la zona (descomposición STL) | `backend/app/motor/capa1.py` |
-| **Capa 2** | Ajuste del patrón al cliente (P10, P50, P90) | `backend/app/motor/capa2.py` |
-| **Capa 3** | Cronograma óptimo con OR-Tools (programación lineal) | `backend/app/motor/capa3.py` |
-| **Motor de pagos** | Seguro → interés → capital, interés por días en base 360 | `backend/app/motor/pagos.py` |
-| **Prueba de riesgo** | Simulación Monte Carlo (2,000 trayectorias, 4 escenarios) | `backend/app/motor/simulacion.py` |
-| **Explicaciones** | Texto de cada cuota y del sustento (plantillas, sin inventar cifras) | `backend/app/motor/explicacion.py` |
-| **Interfaz web** | Pantallas 0 a 4 del asesor y bandejas de Riesgos y Comité | `frontend/src/` |
+| Asesor | Solo sus propuestas; toda la cartera de clientes | Evaluar, generar, ajustar, enviar y corregir |
+| Riesgos | Todas las propuestas (bandeja: propuestas enviadas) | Validar u observar |
+| Comité | Todas las propuestas (bandeja: en comité) | Aprobar, observar o rechazar |
+| Admin | Todo | Cualquier paso y editar catálogos |
 
-### Pantallas
+Cuentas de prueba (la contraseña se entrega por separado, **no** se guarda en el repositorio):
 
-| Pantalla | Ruta | Usuario |
-|---|---|---|
-| 0 · Calendario del negocio y evaluación | `/nueva` | Asesor |
-| 1 · Elige el plan de pagos (gráfico del ciclo y 3 alternativas + cuota fija) | `/planes` | Asesor |
-| 2 · Ver detalle (cuota por cuota, reglas y riesgo) | `/detalle` | Asesor |
-| 3 · Ajustar cuotas (recalcula y sugiere correcciones) | `/ajustar` | Asesor |
-| 4 · Sustento para comité (imprimible en PDF) | `/sustento` | Asesor |
-| 6 y 7 · Bandeja de Riesgos y del Comité | `/bandeja` y `/propuesta/:id` | Riesgos y Comité |
-
-### Flujo de estados (lo controla la base de datos)
-
-`Borrador → Propuesto → Validado u Observado → En comité → Aprobado, Observado o Rechazado`
-
-Cada cambio queda registrado en `eventos_auditoria` con usuario, fecha y comentario. Para observar una propuesta, el comentario es obligatorio.
-
----
-
-## 2. Requisitos
-
-- **Python 3.11 o superior** → https://www.python.org/downloads/ (en Windows marca *"Add Python to PATH"* al instalar).
-- **Node.js 20 o superior** → https://nodejs.org/
-- Una cuenta gratuita en **Supabase** → https://supabase.com
-- Un editor, por ejemplo **Visual Studio Code**.
-
-Comprueba en una terminal:
-
-```bash
-python --version     # Python 3.11 o más
-node --version       # v20 o más
-```
-
----
-
-## 3. Paso a paso
-
-### Paso 1 · Crear el proyecto en Supabase
-
-1. Entra a https://supabase.com y haz clic en **New project**.
-2. Ponle de nombre `credisync`, escribe una contraseña para la base de datos (guárdala) y elige la región **South America (São Paulo)**.
-3. Espera uno o dos minutos a que el proyecto termine de crearse.
-
-### Paso 2 · Crear las tablas y cargar los datos
-
-En Supabase, ve al menú **SQL Editor → New query** y ejecuta estos archivos **en este orden**. En cada uno, copia todo el contenido, pégalo en el editor y presiona **Run**:
-
-1. `supabase/migrations/001_esquema.sql` → crea tablas, funciones, disparadores y la vista de bandeja.
-2. `supabase/migrations/002_seguridad_rls.sql` → activa la seguridad por filas.
-3. `supabase/migrations/003_permisos.sql` → da permisos a la API sobre las tablas (sin esto sale *permission denied for table*).
-4. `supabase/seed.sql` → carga productos, rubros, zonas, series e índices estacionales.
-5. `supabase/migrations/004_flujo_asesor.sql` → búsqueda de clientes por DNI/RUC, rubros nuevos, tipo de solicitud y verificación de ventas.
-6. `supabase/migrations/005_cartera_clientes.sql` → cartera de clientes (DNI, RUC, teléfono, dirección) y 10 clientes de ejemplo. Ejecútalo después de crear tu primer usuario.
-7. `supabase/migrations/006_motor_mas_seguro.sql` → ajusta los clientes de ejemplo (julio con repunte para Rosa Paredes y gastos que permiten un crédito).
-
-Verifica en **Table Editor** que `indices_estacionales` tenga **336 filas** (7 rubros × 4 zonas × 12 meses).
-
-### Paso 3 · Configurar el inicio de sesión
-
-1. Ve a **Authentication → Sign In / Providers → Email** y verifica que esté activado.
-2. Para hacer pruebas sin revisar el correo, desactiva **Confirm email** y guarda.
-
-### Paso 4 · Copiar las claves
-
-En **Project Settings → API** (o **Data API / API Keys**) copia:
-
-| Dato | Dónde se usa |
+| Correo | Rol |
 |---|---|
-| **Project URL** | backend y frontend |
-| **anon / public key** | solo frontend |
-| **service_role / secret key** | solo backend (¡nunca en el frontend ni en GitHub!) |
+| asesor@credisync.pe | asesor |
+| riesgos@credisync.pe | riesgos |
+| comite@credisync.pe | comité |
+| admin@credisync.pe | admin |
 
-### Paso 5 · Poner en marcha el motor (backend)
+---
 
-Abre una terminal en la carpeta del proyecto:
+## 2. Arquitectura
+
+Arquitectura **cliente-servidor de tres capas** (presentación, lógica y datos), con la base de datos como servicio (Supabase):
+
+```
+ Navegador (asesor, Riesgos, Comité)
+        │
+        ▼
+ ┌─────────────────────────────┐        ┌──────────────────────────────┐
+ │ Interfaz · React + TypeScript│ HTTPS │ Motor · Python + FastAPI      │
+ │ GitHub Pages                 │──────▶│ Render                        │
+ │ (clave publishable)          │        │ capas 1-2-3 + Monte Carlo     │
+ └──────────────┬──────────────┘        └──────────────┬───────────────┘
+                │ supabase-js (sesión del usuario)       │ clave secreta (solo servidor)
+                ▼                                        ▼
+        ┌────────────────────────────────────────────────────────┐
+        │ Supabase · PostgreSQL + Auth + RLS + funciones + vistas │
+        └────────────────────────────────────────────────────────┘
+```
+
+- **Una sola fuente de verdad para los números:** el motor. La interfaz y el informe solo muestran lo que el motor calculó.
+- **La interfaz** guarda y lee datos directamente en Supabase con la sesión del usuario; la seguridad la impone la base de datos (RLS), no la pantalla.
+- **El motor** lee los catálogos (productos, rubros, zonas, índices) con la clave secreta, que vive solo en Render.
+
+**¿Es una arquitectura en estrella?** No. La base de datos es **relacional normalizada y transaccional (OLTP)**: clientes → evaluaciones → calendario → propuestas → cuotas y auditoría, más catálogos. Un **esquema en estrella** (una tabla de hechos rodeada de dimensiones) es propio de un almacén de datos para reportes. En CrediSync encajaría en la siguiente etapa descrita en el informe: un proceso ETL que lleve las propuestas aprobadas a un almacén con una tabla de hechos *créditos* y dimensiones *cliente, rubro, zona, producto, tiempo y asesor* para los reportes gerenciales.
+
+### Tecnologías
+
+| Capa | Tecnología |
+|---|---|
+| Interfaz | React 18, TypeScript, Vite, React Router, supabase-js |
+| Motor | Python 3.12, FastAPI, NumPy, statsmodels (STL), OR-Tools (programación lineal) |
+| Datos | Supabase: PostgreSQL 15+, Auth, Row Level Security, funciones `security definer`, vistas |
+| Publicación | GitHub Pages (GitHub Actions) y Render (plan gratuito) |
+
+### Modelo de datos
+
+| Tabla | Contenido |
+|---|---|
+| `perfiles` | Usuario, nombre, rol y correo |
+| `productos`, `sectores`, `zonas` | Catálogos (factor Cuota/Utilidad, plazos, topes; rubros nuevos con patrón prestado) |
+| `series_sector_zona`, `indices_estacionales` | Capa 1: serie mensual e índice estacional por rubro y zona |
+| `clientes` | DNI, RUC, negocio, rubro, zona, teléfono, dirección |
+| `evaluaciones` | Evaluación económica del mes promedio, tipo de solicitud y cómo se verificaron las ventas |
+| `calendarios_negocio` | Las 5 preguntas del calendario y ventas registradas opcionales |
+| `propuestas`, `cuotas` | Cronograma, indicadores, ciclo, simulación, sustento, versión y propuesta padre |
+| `eventos_auditoria` | Quién hizo qué, cuándo y con qué comentario |
+| Vista `v_bandeja` | Bandeja con autor, rol, correo y último movimiento |
+| Funciones | `cambiar_estado`, `buscar_cliente`, `listar_clientes`, `propuestas_cliente`, `crear_rubro` |
+
+---
+
+## 3. Cómo decide el motor
+
+1. **Capa 1 · patrón del rubro y la zona.** Descompone la serie mensual (STL) y obtiene un índice por mes con promedio 1.0 y su banda.
+2. **Capa 2 · ajuste al cliente.** Mezcla ese índice con el calendario del cliente; el peso del cliente es `evidencia / (evidencia + 6)` (las ventas registradas suman evidencia). Utilidad de cada mes = ventas estacionales × margen − gastos fijos, en tres escenarios (P10, P50, P90). La pantalla muestra la **confianza** de la estimación.
+3. **Capa 3 · cronograma óptimo.** Agrupa los meses en periodos según las fases y resuelve un modelo lineal (OR-Tools) con las reglas de la Caja:
+   - misma TEA y seguro; interés por días con base 360; orden de pago seguro → interés → capital; sin pendientes;
+   - cuota ≤ factor × utilidad esperada de cada etapa y ≤ 95 % de la utilidad pesimista;
+   - ninguna cuota amortiza más de 20 % del capital y las tres mayores no superan 55 %.
+4. **Protección frente a una campaña retrasada.** El motor prueba varios niveles para la primera cuota de campaña (la más expuesta si la campaña llega tarde), traslada ese capital a los meses siguientes y, con la simulación, elige el plan que **no tenga más impago ni más pérdida esperada que la cuota fija en ningún escenario**. Si una alternativa no lo logra, se marca con "Riesgo si…" y no se recomienda.
+5. **Prueba de riesgo (Monte Carlo).** 2,000 trayectorias por escenario: base, ventas −30 %, campaña retrasada 1 mes + El Niño y choque socioeconómico.
+
+Resultado del caso de la librería (S/ 12,000 a 12 meses, TEA 32 %, julio con repunte):
+
+| Escenario | Plan recomendado | Cuota fija |
+|---|---|---|
+| Base | 0 % | 0.9 % |
+| Ventas −30 % | 35 % | 87 % |
+| Campaña retrasada + El Niño | 4.7 % | 11.4 % |
+| Choque socioeconómico | 9.7 % | 36 % |
+| Interés total | S/ 1,684 | S/ 1,925 |
+
+La prueba `test_plan_recomendado_no_tiene_mas_riesgo_que_la_cuota_fija` verifica esta condición en cada cambio.
+
+### Servicios de la API
+
+| Método | Ruta | Para qué |
+|---|---|---|
+| GET | `/salud` | Estado del motor y origen de los catálogos (`supabase` o `local`) |
+| GET | `/catalogos` | Productos, rubros y zonas |
+| POST | `/ciclo` | Capas 1 y 2 |
+| POST | `/plan` | Ciclo + 3 alternativas + cuota fija + simulación |
+| POST | `/validar` | Revisa un cronograma ajustado a mano y sugiere correcciones |
+| POST | `/sustento` | Texto del sustento para el comité (plantillas, sin inventar cifras) |
+| POST | `/admin/recalcular-indices` | Recalcula la capa 1 (protegido con `x-admin-key`) |
+
+---
+
+## 4. Seguridad y manejo de claves
+
+| Clave | Dónde vive | ¿Se sube a GitHub? |
+|---|---|---|
+| URL de Supabase | Variables de GitHub Actions, Render y `.env` local | Sí puede (no es secreta) |
+| Clave **publishable** (`sb_publishable_…`) | Variable `VITE_SUPABASE_ANON_KEY` de GitHub Actions y `frontend/.env` | Es pública por diseño; la base está protegida con RLS |
+| Clave **secreta** (`sb_secret_…`) | Solo en Render (variable de entorno) y en `backend/.env` local | **Nunca** |
+| `ADMIN_API_KEY` | Render (generada automáticamente) y `backend/.env` local | **Nunca** |
+| Contraseñas de las cuentas | Supabase Auth (cifradas) | **Nunca** |
+
+- `.gitignore` excluye `.env`, `node_modules`, `.venv` y `dist`. El repositorio solo trae `*.env.example` vacíos.
+- Se revisó el historial completo del repositorio: no contiene claves secretas.
+- Si alguna vez se filtrara la clave secreta: Supabase → Settings → API Keys → crear una nueva, borrar la anterior y actualizarla en Render.
+
+---
+
+## 5. Estructura del repositorio
+
+```
+credisync/
+├── frontend/                 Interfaz React (pages/, components/, lib/, styles.css)
+├── backend/
+│   ├── app/main.py           API FastAPI
+│   ├── app/servicio.py       Orquesta ciclo, planes, cuota fija y sustento
+│   ├── app/motor/            capa1, capa2, capa3 (optimizador), pagos, simulacion, explicacion
+│   └── tests/                Pruebas del motor y de la API (pytest)
+├── supabase/
+│   ├── migrations/001…007    Esquema, seguridad, permisos y mejoras (en orden)
+│   ├── seed.sql              Catálogos, series e índices sintéticos
+│   └── roles.sql             Asigna los roles de las cuentas de prueba
+├── scripts/generar_datos.py  Genera seed.sql
+├── .github/workflows/pages.yml  Publicación de la interfaz en GitHub Pages
+├── render.yaml               Publicación del motor en Render
+└── docs/capturas/            Capturas de cada pantalla
+```
+
+---
+
+## 6. Instalación desde cero
+
+### 6.1 Base de datos (Supabase → SQL Editor, en este orden)
+
+1. `migrations/001_esquema.sql`
+2. `migrations/002_seguridad_rls.sql`
+3. `migrations/003_permisos.sql`
+4. `seed.sql`
+5. `migrations/004_flujo_asesor.sql`
+6. Crear las cuentas en la app (Authentication → Sign In / Providers → Email: desactivar *Confirm email*)
+7. `migrations/005_cartera_clientes.sql` (carga 10 clientes de ejemplo)
+8. `migrations/006_motor_mas_seguro.sql`
+9. `migrations/007_trazabilidad.sql`
+10. `roles.sql`
+
+En macOS se copia cada archivo con `pbcopy < supabase/migrations/001_esquema.sql`, se pega en una consulta nueva y se presiona **Run**. Las pestañas "Untitled query" del editor son borradores: aunque desaparezcan, lo ejecutado ya quedó en la base.
+
+### 6.2 Motor en tu computadora
 
 ```bash
 cd backend
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS o Linux:
-source .venv/bin/activate
-
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-Crea el archivo de configuración copiando el ejemplo:
-
-```bash
-# Windows:
-copy .env.example .env
-# macOS o Linux:
-cp .env.example .env
-```
-
-Abre `backend/.env` y completa:
-
-```
-SUPABASE_URL=https://xxxx.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=la-clave-service_role
-ADMIN_API_KEY=inventa-una-clave
-CORS_ORIGINS=http://localhost:5173
-```
-
-Comprueba que todo funcione y arranca la API:
-
-```bash
-pytest                      # deben salir 9 pruebas aprobadas
+cp .env.example .env        # completar SUPABASE_URL y la clave secreta
+pytest                      # 10 pruebas
 uvicorn app.main:app --reload --port 8000
 ```
 
-Abre http://localhost:8000/salud: debe responder `{"estado":"ok","catalogos":"supabase"}`. Si dice `"local"`, la API funciona, pero no está leyendo Supabase; revisa el `.env`.
-En http://localhost:8000/docs puedes probar cada servicio desde el navegador.
-
-> Deja esta terminal abierta mientras usas el sistema.
-
-### Paso 6 · Poner en marcha la interfaz (frontend)
-
-Abre **otra** terminal:
+### 6.3 Interfaz en tu computadora
 
 ```bash
 cd frontend
 npm install
-# Windows:
-copy .env.example .env
-# macOS o Linux:
-cp .env.example .env
+cp .env.example .env        # URL, clave publishable y VITE_API_URL=http://localhost:8000
+npm run dev                 # http://localhost:5173
 ```
 
-Abre `frontend/.env` y completa:
+### 6.4 Publicar en internet
 
-```
-VITE_SUPABASE_URL=https://xxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=la-clave-anon
-VITE_API_URL=http://localhost:8000
-```
-
-Arranca la interfaz:
-
-```bash
-npm run dev
-```
-
-Abre http://localhost:5173
-
-### Paso 7 · Crear los usuarios y asignar roles
-
-1. En la pantalla de inicio, haz clic en **Regístrate** y crea tres cuentas (por ejemplo `asesor@…`, `riesgos@…` y `comite@…`). Todas se crean con rol **asesor**.
-2. En Supabase → **SQL Editor**, abre `supabase/roles.sql`, cambia los correos por los que usaste y ejecútalo.
-3. Cierra sesión y vuelve a entrar: los usuarios de Riesgos y Comité verán la **Bandeja** en el menú.
-
-### Paso 8 · Probar el flujo completo (demostración)
-
-1. Entra como **asesor** → **Nueva evaluación** → **Cargar cliente de ejemplo** (librería de útiles escolares en Trujillo, S/ 12,000 a 12 meses, TEA 32%).
-2. Presiona **Estimar ciclo y generar plan**. En la pantalla 1 verás el ciclo, la alternativa recomendada, dos variantes y la cuota fija.
-3. Elige **Equilibrada → Ver detalle**: revisa la explicación de cada cuota, las reglas y la prueba de riesgo.
-4. En **Ajustar**, baja la cuota 4 a `300` y presiona **Recalcular**: el sistema muestra los pendientes que se generan, las reglas que se rompen y cómo corregirlas.
-5. Ve a **Sustento**, imprímelo en PDF si quieres y presiona **Enviar a Riesgos**.
-6. Entra como **riesgos** → **Bandeja** → **Revisar** → **Validar** → **Pasar a comité**.
-7. Entra como **comité** → **Bandeja** → **Aprobar**. En la propuesta verás todo el historial de auditoría.
-
-Para ver la regla *"si no hay un plan seguro, no se propone ninguno"*, sube el monto del ejemplo a **S/ 19,000**. El sistema no propone ningún plan y sugiere el monto máximo viable.
-
-### Paso 9 · Publicar en internet (opcional)
-
-**Motor en Render** (https://render.com → New → Web Service, conectado a tu repositorio de GitHub):
-
-- Root directory: `backend`
-- Build command: `pip install -r requirements.txt`
-- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- Variables de entorno: las mismas de `backend/.env`. En `CORS_ORIGINS` agrega la URL que te dé Vercel.
-
-**Interfaz en Vercel** (https://vercel.com → Add New → Project):
-
-- Root directory: `frontend` · Framework: **Vite**
-- Variables de entorno: las tres `VITE_…`. En `VITE_API_URL` pon la URL de Render.
-
-**En Supabase**, ve a **Authentication → URL Configuration** y pon en **Site URL** la dirección de Vercel.
-
-> El plan gratuito de Render "duerme" el servicio cuando no se usa. La primera llamada puede tardar unos 30 segundos.
-
-### Paso 10 · Actualizar los índices estacionales (opcional)
-
-Si cambias o agregas series en `series_sector_zona`, recalcula la capa 1 con STL:
-
-```bash
-curl -X POST http://localhost:8000/admin/recalcular-indices -H "x-admin-key: TU_ADMIN_API_KEY"
-```
-
-Para regenerar todos los datos sintéticos y el archivo `seed.sql`, ejecuta `python scripts/generar_datos.py`.
+1. **Render:** New → Blueprint → este repositorio (lee `render.yaml`). Completar `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (clave secreta). Comprobar `/salud` → `"catalogos":"supabase"`.
+2. **GitHub Pages:** Settings → Pages → Source: **GitHub Actions**. Settings → Secrets and variables → Actions → **Variables**: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable) y `VITE_API_URL` (dirección de Render).
+3. `git push` a `main`: la pestaña **Actions** publica la interfaz en `https://<usuario>.github.io/credisync/`.
 
 ---
 
-## 4. Servicios de la API
+## 7. Límites conocidos
 
-| Método | Ruta | Para qué |
-|---|---|---|
-| GET | `/salud` | Estado del servicio |
-| GET | `/catalogos` | Productos, rubros y zonas |
-| POST | `/ciclo` | Capas 1 y 2: ciclo del cliente |
-| POST | `/plan` | Ciclo + 3 alternativas + cuota fija + simulación |
-| POST | `/validar` | Revisa un cronograma ajustado a mano |
-| POST | `/sustento` | Texto del informe para el comité |
-| POST | `/admin/recalcular-indices` | Recalcula la capa 1 en Supabase |
+- **Datos sintéticos:** índices y clientes de ejemplo simulados; las cifras sirven para comparar alternativas, no para estimar la mora real (eso lo mide el piloto propuesto).
+- **Explicaciones con plantillas:** no se usa un modelo de lenguaje; el texto solo repite cifras del motor (el "plan B" descrito en el informe).
+- **Variante "por campaña":** por diseño concentra pagos; en algunos clientes tiene más riesgo que la cuota fija si la campaña se retrasa, y el sistema lo advierte.
+- **Sin conexión al core real:** el "core" es una simulación; el cronograma se exporta en CSV y en PDF.
+- **Plan gratuito:** Render se duerme tras 15 minutos sin uso (la primera consulta tarda cerca de un minuto) y Supabase puede pausar un proyecto inactivo por varios días (se reactiva con *Restore project*).
 
 ---
 
-## 5. Cómo decide el motor
-
-1. **Capa 1:** toma la serie mensual del rubro en la zona, la separa en tendencia, estacionalidad y residuo (STL) y obtiene un índice por mes con promedio 1.0.
-2. **Capa 2:** mezcla ese índice con el calendario del cliente. El peso del cliente es `evidencia / (evidencia + 6)`, de modo que, mientras más datos propios tenga, más pesa su información. La utilidad de cada mes se calcula como **ventas estacionales × margen − gastos fijos**. Se generan tres escenarios: P10, P50 y P90.
-3. **Capa 3:** agrupa los meses en periodos (cada mes de campaña es un periodo; los meses flojos se juntan) y resuelve un modelo lineal con OR-Tools. Las restricciones son:
-   - cuota ≤ factor × utilidad esperada de la etapa;
-   - cuota ≤ 95% de la utilidad pesimista;
-   - ninguna cuota amortiza más de 20% del capital, y las tres mayores no superan el 55%;
-   - no quedan pendientes.
-
-   La alternativa **equilibrada** reparte el esfuerzo de manera pareja entre las etapas; la **prudente** deja más margen y paga capital en todos los periodos; la de **campaña** paga lo antes posible en pocos pagos grandes.
-4. **Redondeo:** las cuotas se redondean a decenas sin dejar pendientes, y la última cuota cierra el saldo.
-5. **Prueba de riesgo:** 2,000 trayectorias de ventas con choques aleatorios, en cuatro escenarios: base, ventas −30%, campaña retrasada + El Niño, y choque socioeconómico. El cliente empieza con un pequeño colchón y ahorra el 35% de lo que le sobra en cada periodo.
-
-El motor de pagos reproduce al céntimo el cronograma del informe: interés S/ 1,523.52, seguro S/ 51.63 y TCEA 33.22%. Esto se comprueba en `backend/tests/test_motor.py`.
-
----
-
-## 6. Límites conocidos (para decirlos en la sustentación)
-
-- **Datos sintéticos.** Los índices salen de series simuladas que imitan la forma de los datos públicos, no de datos reales de la Caja.
-- **Explicaciones con plantillas.** No se conecta a un modelo de lenguaje. El texto solo usa cifras que calculó el motor.
-- **Escenario de campaña retrasada.** Como el plan concentra pagos en la temporada alta, si la campaña llega un mes tarde su riesgo simulado puede ser mayor que el de la cuota fija. El sistema lo muestra con transparencia. Es una de las razones para validar con un piloto.
-- **Sin conexión al core de la Caja.** La integración con el sistema real queda fuera del alcance del prototipo; el cronograma se guarda en Supabase.
-
----
-
-## 7. Problemas frecuentes
+## 8. Problemas frecuentes
 
 | Síntoma | Solución |
 |---|---|
-| "Falta configurar Supabase" | Crea `frontend/.env` y reinicia `npm run dev`. |
-| "No se pudieron leer los catálogos" | No ejecutaste `seed.sql`, o lo hiciste antes que `001_esquema.sql`. |
-| "Failed to fetch" al generar el plan | La API no está corriendo, o `VITE_API_URL` es incorrecta, o falta tu dominio en `CORS_ORIGINS`. |
-| `/salud` responde `"local"` | Falta o es incorrecta `SUPABASE_SERVICE_ROLE_KEY` en `backend/.env`. |
-| "new row violates row-level security" | Estás intentando editar algo que no te pertenece, o una propuesta que ya no está en borrador. |
-| "Cambio no permitido" | Ese rol no puede hacer ese cambio de estado. Revisa los roles con `roles.sql`. |
-| No llega el correo de confirmación | Desactiva **Confirm email** (Paso 3). |
-
-## Diseño de la interfaz
-
-La interfaz sigue la sección 2.4.7 del informe: tres colores con un solo significado cada uno (petróleo para lo que recomienda el sistema y los meses de más venta, lavanda para lo que requiere atención y los meses de compra, carbón para la estructura y la comparación), barra lateral oscura, botones en píldora con la flecha ↗ y una sola acción principal por pantalla. Las capturas de cada pantalla están en `docs/capturas/`.
-
-| Pantalla del informe | Ruta en la app |
-|---|---|
-| Cartera de clientes (perfil e historial) | `/clientes` |
-| 0 · Nueva evaluación en 3 pasos (cliente, calendario, crédito) | `/nueva` |
-| 1 · Elige el plan de pagos (y "Así es su negocio") | `/planes` |
-| 2 · Por qué cada cuota es así | `/detalle` |
-| 3 · Ajustar cuotas (recalcula al instante) | `/ajustar` |
-| 4 y 5 · Sustento y propuesta en el core | `/sustento` |
-| 6 · Controles y supuestos (Riesgos) | `/propuesta/:id` con rol riesgos |
-| 7 · Comité | `/propuesta/:id` con rol comite |
-
-## Cómo se protege el plan frente a una campaña retrasada
-
-El motor no se queda con el primer plan que cumple las reglas. Prueba varios niveles de protección para el primer
-mes de campaña (el más expuesto si la campaña llega tarde) y, con la simulación Monte Carlo, elige el plan que no
-tenga más impago ni más pérdida esperada que la cuota fija en ningún escenario (base, ventas −30 %, campaña tarde +
-El Niño y choque socioeconómico). Si una alternativa sigue teniendo más riesgo que la cuota fija en algún escenario,
-la pantalla lo marca con "Riesgo si…" y no se recomienda. En el caso de la librería (S/ 12,000 a 12 meses) el plan
-recomendado queda así frente a la cuota fija: impago 0 % vs 0.9 % (base), 35 % vs 87 % (ventas −30 %), 4.7 % vs 11 %
-(campaña tarde + El Niño) y 9.7 % vs 36 % (choque), con menos interés total (S/ 1,684 vs S/ 1,925).
-
-## Publicar en internet (link para compartir)
-
-- **Motor (backend):** Render, plan gratuito, con el archivo `render.yaml` (New → Blueprint). Se duerme tras 15 minutos sin uso y tarda cerca de un minuto en despertar.
-- **Interfaz (frontend):** GitHub Pages con `.github/workflows/pages.yml`. Variables del repositorio: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable) y `VITE_API_URL` (dirección de Render). El link queda en `https://<usuario>.github.io/credisync/`.
-- La clave secreta de Supabase solo va en Render, nunca en GitHub.
+| "Falta configurar Supabase" | Crear `frontend/.env` (local) o las variables de GitHub (publicado) |
+| "No se pudieron leer los catálogos" | Falta `seed.sql`, o se ejecutó antes que `001_esquema.sql` |
+| "permission denied for table" | Falta `003_permisos.sql` |
+| "Falta ejecutar el archivo 00X…" | Ejecutar esa migración en Supabase |
+| "El motor no respondió" (publicado) | Render se estaba despertando: esperar un minuto y reintentar |
+| `/salud` responde `"local"` | Falta o es incorrecta la clave secreta en Render o en `backend/.env` |
+| Una cuenta de Riesgos o Comité no ve nada | No se ejecutó `roles.sql`, o la propuesta sigue en borrador (debe enviarse a Riesgos) |
+| "Cambio no permitido" | Ese rol no puede hacer ese cambio de estado |
+| `Address already in use` | El motor ya está encendido en otra pestaña de la Terminal |

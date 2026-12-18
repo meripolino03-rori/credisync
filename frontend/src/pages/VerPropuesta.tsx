@@ -5,7 +5,7 @@ import { useEstado } from '../estado'
 import { Accion, Aviso, Confianza, CuotaVsUtilidad, Escenarios, Kpi, Pestanas, TablaCuotas } from '../components/Comunes'
 import { IArchivo, ICheck } from '../components/Iconos'
 import { Informe, InformeImprimible, imprimirInforme, type DatosInforme } from '../components/Informe'
-import { ESTADOS, fecha, num, pct, soles } from '../lib/formato'
+import { ESTADOS, ROLES, fecha, fechaHora, num, pct, soles } from '../lib/formato'
 import type { Calendario, Ciclo, Cuota, Escenario, EvaluacionDatos, Indicadores, Regla, Sustento } from '../types'
 
 interface Propuesta {
@@ -16,7 +16,7 @@ interface Propuesta {
   simulacion: { plan: Record<string, Escenario>; fija: Record<string, Escenario>; fija_indicadores?: Indicadores; fija_cuota?: number | null; reglas?: Regla[]; plan_periodos_sobre_factor?: number } | null
   ciclo: Ciclo | null
   productos: { nombre: string; codigo: string; factor_cuota_utilidad: number } | null
-  perfiles: { nombre: string; tienda: string | null } | null
+  perfiles: { nombre: string; tienda: string | null; rol?: string; correo?: string | null } | null
   evaluaciones: (EvaluacionDatos & {
     tipo_solicitud?: string | null; verificacion_ventas?: string | null
     clientes: { nombre: string; negocio: string; documento: string; formal: boolean; ruc?: string | null; telefono?: string | null; direccion?: string | null; sectores: { nombre: string; codigo: string; basado_en?: string | null } | null; zonas: { nombre: string; codigo: string } | null } | null
@@ -48,7 +48,7 @@ export default function VerPropuesta() {
 
   const cargar = useCallback(async () => {
     const [a, b, c] = await Promise.all([
-      supabase.from('propuestas').select('*, productos(nombre, codigo, factor_cuota_utilidad), perfiles(nombre, tienda), evaluaciones(*, clientes(*, sectores(*), zonas(nombre, codigo)), calendarios_negocio(*))').eq('id', id!).single(),
+      supabase.from('propuestas').select(`*, productos(nombre, codigo, factor_cuota_utilidad), perfiles(*), evaluaciones(*, clientes(*, sectores(*), zonas(nombre, codigo)), calendarios_negocio(*))`).eq('id', id!).single(),
       supabase.from('cuotas').select('*').eq('propuesta_id', id!).order('numero'),
       supabase.from('eventos_auditoria').select('*, perfiles(nombre)').eq('propuesta_id', id!).order('id'),
     ])
@@ -143,7 +143,8 @@ export default function VerPropuesta() {
         <div className="expediente">
           <span className="logo grande" />
           <div><p className="sobre">{rol === 'comite' ? 'Comité de créditos' : rol === 'riesgos' ? `Revisión de riesgos · ${perfil?.nombre}` : 'Expediente'} · {expediente} · versión {p.version} · {p.alternativa}, {p.plazo_meses} meses</p>
-            <h1>{p.evaluaciones?.clientes?.nombre} · {p.evaluaciones?.clientes?.negocio}</h1></div>
+            <h1>{p.evaluaciones?.clientes?.nombre} · {p.evaluaciones?.clientes?.negocio}</h1>
+            <p className="sobre" style={{ marginTop: 2 }}>Creado por <b>{p.perfiles?.nombre ?? '—'}</b>{p.perfiles?.rol ? ` (${ROLES[p.perfiles.rol] ?? p.perfiles.rol})` : ''}{p.perfiles?.correo ? ` · ${p.perfiles.correo}` : ''} · {fechaHora(p.creado_en)}</p></div>
         </div>
         <div className="flujo">
           <button className="chico" onClick={() => imprimirInforme(`Informe para comite - ${cl?.nombre ?? expediente}`)}><IArchivo />Informe PDF</button>

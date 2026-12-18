@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useEstado } from '../estado'
 import { Accion, Aviso, Kpi } from '../components/Comunes'
 import { IFlecha } from '../components/Iconos'
-import { ESTADOS, fecha, soles } from '../lib/formato'
+import { ESTADOS, fechaHora, soles } from '../lib/formato'
 
 interface Fila {
   id: string; estado: string; alternativa: string; version: number; monto: number; plazo_meses: number; creado_en: string
@@ -52,7 +52,7 @@ export default function Inicio() {
           <Link key={f.id} to={`/propuesta/${f.id}`} className="fila-exp">
             <div><b>{f.evaluaciones?.clientes?.nombre}</b><small>{f.evaluaciones?.clientes?.negocio}</small></div>
             <div><b>{soles(f.monto)}</b><small>{f.plazo_meses} meses · {f.alternativa}</small></div>
-            <div><b>Versión {f.version}</b><small>{fecha(f.creado_en)}</small></div>
+            <div><b>Exp. {f.id.slice(0, 8).toUpperCase()} · v{f.version}</b><small>creado por ti · {fechaHora(f.creado_en)}</small></div>
             <span className={`estado ${f.estado}`}>{ESTADOS[f.estado]}</span>
             <span className="flecha chica"><IFlecha /></span>
           </Link>

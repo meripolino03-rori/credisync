@@ -543,3 +543,8 @@ a.fila-hist:hover { background: var(--lavanda-clara); }
 .porque { grid-template-columns: 62px minmax(0, 1fr); }
 .barra-cuota { min-width: 0; }
 .panel-cab .tenue { min-width: 0; }
+.fila-exp.traza { grid-template-columns: 1.5fr 1fr .95fr 1.2fr 1fr auto; border-radius: 22px; }
+.fila-exp .exp { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px !important; }
+.fila-exp .autor b { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fila-exp .autor em { font-style: normal; font-size: 10.5px; font-weight: 600; background: var(--lavanda-clara); color: var(--lavanda-osc); border-radius: 999px; padding: 2px 8px; }
+@media (max-width: 1000px) { .fila-exp.traza { grid-template-columns: 1fr auto; } .fila-exp.traza > :nth-child(4) { display: none; } }
